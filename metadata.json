@@ -1,0 +1,6 @@
+{
+  "name": "JobConnect – Enterprise Job Portal & Recruitment Management System",
+  "description": "Centralized enterprise recruitment platform connecting job seekers, companies, HR managers, recruiters, career consultants, and administrators with ATS pipelines, interviews, assessments, resume builder, Chart.js analytics, and Gemini AI recruitment tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
