@@ -11,6 +11,7 @@ import {
   Tooltip,
 } from 'chart.js';
 import { Bar, Doughnut, Line } from 'react-chartjs-2';
+import { useTheme } from '../../lib/theme';
 
 ChartJS.register(
   CategoryScale,
@@ -29,6 +30,18 @@ const BASE_FONT = {
   size: 12,
 };
 
+function useChartPalette() {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+  return {
+    isDark,
+    grid: isDark ? 'rgba(148, 163, 184, 0.12)' : '#F1F5F9',
+    tick: isDark ? '#94A3B8' : '#64748B',
+    legend: isDark ? '#CBD5E1' : '#475569',
+    borderCard: isDark ? '#111C38' : '#FFFFFF',
+  };
+}
+
 export function MonthlyTrendsChart({
   labels,
   applications,
@@ -38,6 +51,7 @@ export function MonthlyTrendsChart({
   applications: number[];
   registrations: number[];
 }) {
+  const p = useChartPalette();
   return (
     <div className="h-64 w-full">
       <Line
@@ -47,23 +61,26 @@ export function MonthlyTrendsChart({
             {
               label: 'Applications',
               data: applications,
-              borderColor: '#1D4ED8',
-              backgroundColor: 'rgba(29, 78, 216, 0.08)',
+              borderColor: '#4169E1',
+              backgroundColor: 'rgba(65, 105, 225, 0.14)',
               fill: true,
-              tension: 0.35,
-              pointRadius: 3,
-              pointBackgroundColor: '#1D4ED8',
+              tension: 0.38,
+              pointRadius: 3.5,
+              pointHoverRadius: 5,
+              pointBackgroundColor: '#4169E1',
+              borderWidth: 2.2,
             },
             {
               label: 'User Registrations',
               data: registrations,
-              borderColor: '#0F172A',
-              backgroundColor: 'rgba(15, 23, 42, 0.04)',
+              borderColor: p.isDark ? '#22D3EE' : '#101B3D',
+              backgroundColor: 'rgba(34, 211, 238, 0.06)',
               fill: false,
-              borderDash: [4, 4],
-              tension: 0.35,
+              borderDash: [5, 5],
+              tension: 0.38,
               pointRadius: 3,
-              pointBackgroundColor: '#0F172A',
+              pointBackgroundColor: p.isDark ? '#22D3EE' : '#101B3D',
+              borderWidth: 2,
             },
           ],
         }}
@@ -73,18 +90,18 @@ export function MonthlyTrendsChart({
           plugins: {
             legend: {
               position: 'bottom',
-              labels: { boxWidth: 12, font: BASE_FONT, color: '#475569' },
+              labels: { boxWidth: 10, usePointStyle: true, font: BASE_FONT, color: p.legend, padding: 16 },
             },
           },
           scales: {
             x: {
               grid: { display: false },
-              ticks: { font: BASE_FONT, color: '#64748B' },
+              ticks: { font: BASE_FONT, color: p.tick },
             },
             y: {
               beginAtZero: true,
-              grid: { color: '#F1F5F9' },
-              ticks: { font: BASE_FONT, color: '#64748B', precision: 0 },
+              grid: { color: p.grid },
+              ticks: { font: BASE_FONT, color: p.tick, precision: 0 },
             },
           },
         }}
@@ -94,6 +111,7 @@ export function MonthlyTrendsChart({
 }
 
 export function PipelineStagesChart({ stageCounts }: { stageCounts: Record<string, number> }) {
+  const p = useChartPalette();
   const labels = Object.keys(stageCounts);
   const values = Object.values(stageCounts);
   return (
@@ -105,9 +123,9 @@ export function PipelineStagesChart({ stageCounts }: { stageCounts: Record<strin
             {
               label: 'Candidates',
               data: values,
-              backgroundColor: ['#94A3B8', '#64748B', '#2563EB', '#1D4ED8', '#16A34A', '#DC2626'],
-              borderRadius: 6,
-              maxBarThickness: 38,
+              backgroundColor: ['#94A3B8', '#64748B', '#4169E1', '#22D3EE', '#6366F1', '#10B981', '#EF4444'],
+              borderRadius: 7,
+              maxBarThickness: 36,
             },
           ],
         }}
@@ -120,12 +138,12 @@ export function PipelineStagesChart({ stageCounts }: { stageCounts: Record<strin
           scales: {
             x: {
               grid: { display: false },
-              ticks: { font: BASE_FONT, color: '#475569' },
+              ticks: { font: BASE_FONT, color: p.tick },
             },
             y: {
               beginAtZero: true,
-              grid: { color: '#F1F5F9' },
-              ticks: { font: BASE_FONT, color: '#64748B', precision: 0 },
+              grid: { color: p.grid },
+              ticks: { font: BASE_FONT, color: p.tick, precision: 0 },
             },
           },
         }}
@@ -139,6 +157,7 @@ export function CategoryBreakdownChart({
 }: {
   items: Array<{ name: string; jobs: number; applications: number }>;
 }) {
+  const p = useChartPalette();
   const filtered = items.filter((i) => i.jobs > 0 || i.applications > 0);
   return (
     <div className="h-64 w-full">
@@ -149,14 +168,14 @@ export function CategoryBreakdownChart({
             {
               label: 'Open Vacancies',
               data: filtered.map((i) => i.jobs),
-              backgroundColor: '#0F172A',
-              borderRadius: 4,
+              backgroundColor: p.isDark ? '#6366F1' : '#101B3D',
+              borderRadius: 5,
             },
             {
               label: 'Applications',
               data: filtered.map((i) => i.applications),
-              backgroundColor: '#3B82F6',
-              borderRadius: 4,
+              backgroundColor: '#4169E1',
+              borderRadius: 5,
             },
           ],
         }}
@@ -167,18 +186,18 @@ export function CategoryBreakdownChart({
           plugins: {
             legend: {
               position: 'bottom',
-              labels: { boxWidth: 12, font: BASE_FONT, color: '#475569' },
+              labels: { boxWidth: 10, usePointStyle: true, font: BASE_FONT, color: p.legend },
             },
           },
           scales: {
             x: {
               beginAtZero: true,
-              grid: { color: '#F1F5F9' },
-              ticks: { font: BASE_FONT, color: '#64748B', precision: 0 },
+              grid: { color: p.grid },
+              ticks: { font: BASE_FONT, color: p.tick, precision: 0 },
             },
             y: {
               grid: { display: false },
-              ticks: { font: BASE_FONT, color: '#475569' },
+              ticks: { font: BASE_FONT, color: p.tick },
             },
           },
         }}
@@ -188,6 +207,7 @@ export function CategoryBreakdownChart({
 }
 
 export function StageDoughnutChart({ stageCounts }: { stageCounts: Record<string, number> }) {
+  const p = useChartPalette();
   return (
     <div className="h-60 w-full flex items-center justify-center">
       <Doughnut
@@ -196,20 +216,20 @@ export function StageDoughnutChart({ stageCounts }: { stageCounts: Record<string
           datasets: [
             {
               data: Object.values(stageCounts),
-              backgroundColor: ['#CBD5E1', '#64748B', '#3B82F6', '#1E3A8A', '#16A34A', '#DC2626'],
+              backgroundColor: ['#94A3B8', '#64748B', '#4169E1', '#22D3EE', '#6366F1', '#10B981', '#EF4444'],
               borderWidth: 2,
-              borderColor: '#FFFFFF',
+              borderColor: p.borderCard,
             },
           ],
         }}
         options={{
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '62%',
+          cutout: '64%',
           plugins: {
             legend: {
               position: 'right',
-              labels: { boxWidth: 10, font: BASE_FONT, color: '#334155', padding: 12 },
+              labels: { boxWidth: 10, usePointStyle: true, font: BASE_FONT, color: p.legend, padding: 12 },
             },
           },
         }}

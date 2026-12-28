@@ -19,6 +19,7 @@ import {
   SectionHeader,
   StatusIndicator,
 } from '../ui/Primitives';
+import { FeatureVideoBanner } from '../academy/FeatureVideoBanner';
 
 interface ManagedJob extends Job {
   company: Company | null;
@@ -127,6 +128,9 @@ export function ManageJobsView({
     setAiLoading(true);
     try {
       const data = await apiRequest<{
+        source: 'gemini_ai' | 'rule_based_fallback';
+        isAiGenerated: boolean;
+        notice?: string;
         result: {
           summary: string;
           responsibilities: string[];
@@ -137,7 +141,7 @@ export function ManageJobsView({
         method: 'POST',
         body: JSON.stringify({
           title,
-          companyName: user.companyId ? 'Northstar Cloud Systems' : 'JobConnect Partner',
+          companyName: user.companyId ? 'Northstar Cloud Systems' : 'HireSmart AI Partner',
           experienceLevel: `${experienceMin}–${experienceMax} years`,
           workMode,
           skills: skillsText,
@@ -146,7 +150,12 @@ export function ManageJobsView({
       setDescription(data.result.summary);
       setResponsibilitiesText(data.result.responsibilities.join('\n'));
       setQualificationsText(data.result.qualifications.join('\n'));
-      onToast('success', 'Job description drafted with Gemini AI. Review before publishing.');
+      onToast(
+        data.isAiGenerated ? 'success' : 'info',
+        data.isAiGenerated
+          ? 'Job description drafted with Gemini AI. Review before publishing.'
+          : 'Rule-based fallback draft inserted (not AI-generated). Review before publishing.'
+      );
     } catch (err) {
       onToast('error', (err as Error).message);
     } finally {
@@ -190,7 +199,7 @@ export function ManageJobsView({
           'success',
           res.moderationPending
             ? 'Vacancy submitted and queued for Super Admin moderation.'
-            : 'Vacancy published live on JobConnect.'
+            : 'Vacancy published live on HireSmart AI.'
         );
       }
       setModalOpen(false);
@@ -226,6 +235,7 @@ export function ManageJobsView({
           </button>
         }
       />
+      <FeatureVideoBanner videoId="rec-post-job" user={user} />
 
       {loading ? (
         <div className="h-48 bg-white border border-slate-200 rounded-xl animate-pulse" />

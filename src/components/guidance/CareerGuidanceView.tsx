@@ -9,6 +9,7 @@ import {
   UserRole,
 } from '../../types/models';
 import { formatDateTime, ImageWithFallback, Modal, SectionHeader, StatusIndicator } from '../ui/Primitives';
+import { FeatureVideoBanner } from '../academy/FeatureVideoBanner';
 
 interface EnrichedAppointment extends ConsultantAppointment {
   consultant: CustomUser;
@@ -99,7 +100,7 @@ export function CareerGuidanceView({
     e.preventDefault();
     try {
       await apiRequest('/api/articles', { method: 'POST', body: JSON.stringify(artForm) });
-      onToast('success', 'Career resource published to JobConnect.');
+      onToast('success', 'Career resource published to HireSmart AI.');
       setArtModal(false);
       setArtForm({ title: '', category: 'Interview Prep', summary: '', content: '', readMinutes: 5 });
       load();
@@ -150,6 +151,7 @@ export function CareerGuidanceView({
           </div>
         }
       />
+      <FeatureVideoBanner videoId="car-interview-prep" user={user} />
 
       {/* Appointments Table */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">

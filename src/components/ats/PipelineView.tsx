@@ -24,6 +24,7 @@ import {
   SectionHeader,
   StatusIndicator,
 } from '../ui/Primitives';
+import { FeatureVideoBanner } from '../academy/FeatureVideoBanner';
 
 export interface EnrichedApplication {
   id: string;
@@ -59,6 +60,7 @@ export function PipelineView({
   const [bulkStage, setBulkStage] = useState<ApplicationStatus>(ApplicationStatus.SHORTLISTED);
   const [activeApp, setActiveApp] = useState<EnrichedApplication | null>(null);
   const [withdrawTarget, setWithdrawTarget] = useState<EnrichedApplication | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   // Recruiter editing state
   const [editStatus, setEditStatus] = useState<ApplicationStatus>(ApplicationStatus.APPLIED);
@@ -193,19 +195,23 @@ export function PipelineView({
         }
         action={
           !isSeeker && (
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-[#162447] rounded-xl">
               <button
                 onClick={() => setViewMode('kanban')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md inline-flex items-center gap-1.5 ${
-                  viewMode === 'kanban' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-all ${
+                  viewMode === 'kanban'
+                    ? 'bg-gradient-to-r from-[#4169E1] to-[#6366F1] text-white shadow-sm'
+                    : 'text-[#64748B] dark:text-slate-300'
                 }`}
               >
                 <Columns3 className="w-3.5 h-3.5" /> Board
               </button>
               <button
                 onClick={() => setViewMode('table')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md inline-flex items-center gap-1.5 ${
-                  viewMode === 'table' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-all ${
+                  viewMode === 'table'
+                    ? 'bg-gradient-to-r from-[#4169E1] to-[#6366F1] text-white shadow-sm'
+                    : 'text-[#64748B] dark:text-slate-300'
                 }`}
               >
                 <List className="w-3.5 h-3.5" /> Table
@@ -214,13 +220,22 @@ export function PipelineView({
           )
         }
       />
+      <FeatureVideoBanner videoId={isSeeker ? 'cand-track' : 'rec-manage-apps'} user={user} />
 
       {!isSeeker && selectedIds.length > 0 && viewMode === 'table' && (
         <div className="bg-slate-900 text-white rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs font-medium tabular-nums">
             {selectedIds.length} candidate{selectedIds.length === 1 ? '' : 's'} selected
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {selectedIds.length >= 2 && selectedIds.length <= 3 && (
+              <button
+                onClick={() => setCompareOpen(true)}
+                className="px-3.5 py-1.5 text-xs font-medium bg-white text-slate-900 hover:bg-slate-100 rounded-lg"
+              >
+                Compare Side-by-Side ({selectedIds.length})
+              </button>
+            )}
             <select
               value={bulkStage}
               onChange={(e) => setBulkStage(e.target.value as ApplicationStatus)}
@@ -255,7 +270,7 @@ export function PipelineView({
         />
       ) : viewMode === 'kanban' && !isSeeker ? (
         <div className="overflow-x-auto jc-scroll pb-3">
-          <div className="grid grid-cols-6 gap-4 min-w-[1180px]">
+          <div className="grid grid-cols-7 gap-3.5 min-w-[1380px]">
             {PIPELINE_STAGES.map((stage) => {
               const items = apps.filter((a) => a.status === stage);
               return (
@@ -576,6 +591,53 @@ export function PipelineView({
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Side-by-Side Candidate Comparison Modal */}
+      <Modal
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        title="Candidate Comparison"
+        subtitle="Compare selected candidates side-by-side before making an HR stage decision."
+        size="xl"
+      >
+        <div className={`grid grid-cols-1 gap-4 ${selectedIds.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+          {apps
+            .filter((a) => selectedIds.includes(a.id))
+            .slice(0, 3)
+            .map((c) => (
+              <div key={c.id} className="border border-slate-200 rounded-xl p-4 space-y-3 bg-slate-50/60">
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">
+                    {c.applicant ? `${c.applicant.firstName} ${c.applicant.lastName}` : 'Candidate'}
+                  </p>
+                  <p className="text-xs text-slate-500">{c.job?.title}</p>
+                </div>
+                <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+                  <span className="text-slate-500">Rubric Score</span>
+                  <span className="font-mono font-bold text-slate-900 tabular-nums">{c.score}/100</span>
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-500">Current Stage</span>
+                  <StatusIndicator tone={applicationStatusTone(c.status)} label={APPLICATION_STATUS_LABELS[c.status]} />
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-500">Experience</span>
+                  <span className="font-medium text-slate-800 tabular-nums">{c.applicantProfile?.experienceYears ?? 0} yrs</span>
+                </div>
+                <div className="text-xs">
+                  <p className="font-semibold text-slate-700 mb-1">Skills</p>
+                  <p className="text-slate-600 leading-relaxed">
+                    {c.applicantSkills?.length ? c.applicantSkills.map((s) => s.name).join(' · ') : 'No skills listed'}
+                  </p>
+                </div>
+                <div className="text-xs">
+                  <p className="font-semibold text-slate-700 mb-1">Recruiter Notes</p>
+                  <p className="text-slate-600 leading-relaxed">{c.recruiterNotes || 'No notes recorded yet.'}</p>
+                </div>
+              </div>
+            ))}
+        </div>
       </Modal>
 
       <ConfirmDialog

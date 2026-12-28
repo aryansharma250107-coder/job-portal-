@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
-import { CustomUser, UserRole } from '../src/types/models.ts';
+import type { CustomUser } from '../src/types/models.ts';
+import { UserRole } from '../src/types/models.ts';
 
 // Signing key strictly from environment variable with an ephemeral in-memory random fallback.
 const JWT_SECRET =

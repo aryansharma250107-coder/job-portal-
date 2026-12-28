@@ -1,19 +1,25 @@
 import 'dotenv/config';
-import express, { NextFunction, Request, Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer as createViteServer } from 'vite';
 import { z } from 'zod';
 import {
   aiCareerCoachReply,
   analyzeResume,
+  analyzeSkillGapWithCourses,
+  computeExplainableRanking,
+  detectSuspiciousJob,
+  evaluateMockInterviewAnswer,
+  generateCareerRoadmap,
+  generateCoverLetter,
   generateInterviewQuestions,
   generateJobDescription,
+  improveResumeSummary,
   matchCandidateToJob,
+  predictSalaryRange,
 } from './server/ai.ts';
 import { genId, getDb, pushNotification, recordAudit, resetDbToSeed, saveDb } from './server/db.ts';
 import {
-  AuthedRequest,
   createRateLimiter,
   escapeCsvCell,
   extractBearerToken,
@@ -24,6 +30,7 @@ import {
   verifyJwt,
   verifyPassword,
 } from './server/security.ts';
+import type { AuthedRequest } from './server/security.ts';
 import {
   ApplicationStatus,
   EmploymentType,
@@ -131,7 +138,7 @@ const isCompanyStaff = (role: UserRole) =>
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    backend: 'JobConnect Express REST API (Django DRF Contract Adapter)',
+    backend: 'HireSmart AI Express REST API (Django DRF Contract Adapter)',
     aiConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim()),
   });
 });
@@ -147,10 +154,18 @@ app.get('/api/public/overview', (_req, res) => {
     openJobs: publishedJobs.filter((j) => j.categoryId === cat.id).length,
   }));
 
-  const companies = db.companies.map((c) => ({
-    ...c,
-    openJobs: publishedJobs.filter((j) => j.companyId === c.id).length,
-  }));
+  const companies = db.companies.map((c) => {
+    const revs = db.companyReviews.filter((r) => r.companyId === c.id);
+    const avgRating = revs.length
+      ? Number((revs.reduce((s, r) => s + r.rating, 0) / revs.length).toFixed(1))
+      : null;
+    return {
+      ...c,
+      openJobs: publishedJobs.filter((j) => j.companyId === c.id).length,
+      averageRating: avgRating,
+      reviewCount: revs.length,
+    };
+  });
 
   res.json({
     stats: {
@@ -165,6 +180,7 @@ app.get('/api/public/overview', (_req, res) => {
     companies,
     articles: db.articles,
     faqs: db.faqs,
+    announcements: db.announcements.filter((a) => a.isActive && a.audience === 'ALL'),
     demoAccounts: db.users
       .filter((u) => u.isDemoAccount)
       .map((u) => ({
@@ -228,7 +244,7 @@ app.post('/api/auth/register', authLimiter, (req, res) => {
       location: location || 'Remote',
       headquarters: location || 'Remote',
       website: '',
-      description: `${cmpName} is hiring on JobConnect.`,
+      description: `${cmpName} is hiring on HireSmart AI.`,
       culture: 'Collaborative and growth-oriented.',
       foundedYear: new Date().getFullYear(),
       logoInitials: cmpName
@@ -297,7 +313,7 @@ app.post('/api/auth/register', authLimiter, (req, res) => {
   pushNotification(
     db,
     userId,
-    'Welcome to JobConnect',
+    'Welcome to HireSmart AI',
     'Complete your profile and verify your email address to unlock full platform capabilities.',
     'system',
     'profile'
@@ -1482,6 +1498,67 @@ app.get('/api/assessments', requireAuth, (req: AuthedRequest, res) => {
   res.json({ assessments });
 });
 
+app.post('/api/assessments', requireAuth, requireRoles(UserRole.COMPANY_ADMIN, UserRole.HR_MANAGER, UserRole.RECRUITER, UserRole.SUPER_ADMIN), (req: AuthedRequest, res) => {
+  const parsed = z.object({
+    title: z.string().min(4).max(140),
+    category: z.enum(['Technical MCQ', 'System Design', 'Aptitude', 'SQL & Backend']),
+    description: z.string().min(10).max(600),
+    durationMinutes: z.number().int().min(5).max(120),
+    passingScore: z.number().int().min(10).max(100),
+    difficulty: z.enum(['Entry', 'Intermediate', 'Senior']),
+    randomizeQuestions: z.boolean().optional(),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Complete all assessment fields with valid numeric bounds.' });
+    return;
+  }
+  const db = getDb();
+  const assessment = {
+    id: genId('asm'),
+    ...parsed.data,
+    randomizeQuestions: Boolean(parsed.data.randomizeQuestions),
+    createdByUserId: req.auth!.userId,
+    createdAt: new Date().toISOString(),
+  };
+  db.assessments.unshift(assessment);
+  recordAudit(db, getActor(req), 'ASSESSMENT_CREATED', 'Assessment', assessment.id, `Created assessment "${assessment.title}".`);
+  saveDb(db);
+  res.status(201).json({ assessment });
+});
+
+app.post('/api/assessments/:id/questions', requireAuth, requireRoles(UserRole.COMPANY_ADMIN, UserRole.HR_MANAGER, UserRole.RECRUITER, UserRole.SUPER_ADMIN), (req: AuthedRequest, res) => {
+  const parsed = z.object({
+    prompt: z.string().min(8).max(600),
+    options: z.array(z.string().min(1).max(240)).min(2).max(6),
+    correctIndex: z.number().int().min(0).max(5),
+    explanation: z.string().min(4).max(600),
+    points: z.number().int().min(1).max(50),
+    difficulty: z.enum(['Entry', 'Intermediate', 'Senior']).optional(),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide a prompt, 2–6 options, valid correct index, points, and explanation.' });
+    return;
+  }
+  if (parsed.data.correctIndex >= parsed.data.options.length) {
+    res.status(400).json({ error: 'Correct option index is out of range.' });
+    return;
+  }
+  const db = getDb();
+  const assessment = db.assessments.find((a) => a.id === req.params.id);
+  if (!assessment) {
+    res.status(404).json({ error: 'Assessment not found.' });
+    return;
+  }
+  const question = {
+    id: genId('aq'),
+    assessmentId: assessment.id,
+    ...parsed.data,
+  };
+  db.assessmentQuestions.push(question);
+  saveDb(db);
+  res.status(201).json({ question });
+});
+
 app.get('/api/assessments/:id/take', requireAuth, (req: AuthedRequest, res) => {
   const db = getDb();
   const assessment = db.assessments.find((a) => a.id === req.params.id);
@@ -1490,10 +1567,16 @@ app.get('/api/assessments/:id/take', requireAuth, (req: AuthedRequest, res) => {
     return;
   }
   // Never expose correctIndex before submission!
-  const questions = db.assessmentQuestions
+  const list = db.assessmentQuestions
     .filter((q) => q.assessmentId === assessment.id)
-    .map(({ id, prompt, options, points }) => ({ id, prompt, options, points }));
-  res.json({ assessment, questions });
+    .map(({ id, prompt, options, points, difficulty }) => ({ id, prompt, options, points, difficulty }));
+  if (assessment.randomizeQuestions) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+  res.json({ assessment, questions: list });
 });
 
 app.post('/api/assessments/:id/submit', requireAuth, (req: AuthedRequest, res) => {
@@ -1504,7 +1587,8 @@ app.post('/api/assessments/:id/submit', requireAuth, (req: AuthedRequest, res) =
     return;
   }
   const parsed = z.object({
-    answers: z.array(z.number().int().min(-1).max(10)),
+    answers: z.array(z.number().int().min(-1).max(10)).optional(),
+    answersById: z.record(z.string(), z.number().int().min(-1).max(10)).optional(),
     timeTakenSeconds: z.number().min(0).max(7200),
   }).safeParse(req.body);
   if (!parsed.success) {
@@ -1515,8 +1599,12 @@ app.post('/api/assessments/:id/submit', requireAuth, (req: AuthedRequest, res) =
   let correctCount = 0;
   let earnedPoints = 0;
   const totalPoints = qs.reduce((sum, q) => sum + q.points, 0) || 1;
+  const canonicalAnswers: number[] = [];
   const review = qs.map((q, idx) => {
-    const selected = parsed.data.answers[idx] ?? -1;
+    const selected = parsed.data.answersById
+      ? (parsed.data.answersById[q.id] ?? -1)
+      : (parsed.data.answers?.[idx] ?? -1);
+    canonicalAnswers.push(selected);
     const isCorrect = selected === q.correctIndex;
     if (isCorrect) {
       correctCount++;
@@ -1542,7 +1630,7 @@ app.post('/api/assessments/:id/submit', requireAuth, (req: AuthedRequest, res) =
     totalQuestions: qs.length,
     passed,
     timeTakenSeconds: Math.round(parsed.data.timeTakenSeconds),
-    answers: parsed.data.answers,
+    answers: canonicalAnswers,
     completedAt: new Date().toISOString(),
   };
   db.assessmentResults.unshift(result);
@@ -1659,7 +1747,7 @@ app.post('/api/articles', requireAuth, requireRoles(UserRole.CAREER_CONSULTANT, 
     id: genId('art'),
     ...parsed.data,
     authorName: `${author.firstName} ${author.lastName}`,
-    authorRole: author.role === UserRole.CAREER_CONSULTANT ? 'Executive Career Consultant' : 'JobConnect Editorial',
+    authorRole: author.role === UserRole.CAREER_CONSULTANT ? 'Executive Career Consultant' : 'HireSmart AI Editorial',
     publishedAt: new Date().toISOString(),
   };
   db.articles.unshift(article);
@@ -1815,13 +1903,8 @@ app.post('/api/ai/analyze-resume', requireAuth, aiLimiter, async (req, res) => {
     res.status(400).json({ error: 'Paste at least 30 characters of resume text to analyze.' });
     return;
   }
-  try {
-    const result = await analyzeResume(parsed.data.resumeText, parsed.data.targetRole);
-    res.json({ result });
-  } catch (err: unknown) {
-    const e = err as Error & { status?: number };
-    res.status(e.status || 502).json({ error: e.message || 'AI resume analysis failed.' });
-  }
+  const envelope = await analyzeResume(parsed.data.resumeText, parsed.data.targetRole);
+  res.json(envelope);
 });
 
 app.post('/api/ai/generate-jd', requireAuth, aiLimiter, requireRoles(UserRole.COMPANY_ADMIN, UserRole.HR_MANAGER, UserRole.RECRUITER, UserRole.SUPER_ADMIN), async (req, res) => {
@@ -1838,13 +1921,8 @@ app.post('/api/ai/generate-jd', requireAuth, aiLimiter, requireRoles(UserRole.CO
     res.status(400).json({ error: 'Complete role title, company name, experience level, and core skills.' });
     return;
   }
-  try {
-    const result = await generateJobDescription(parsed.data);
-    res.json({ result });
-  } catch (err: unknown) {
-    const e = err as Error & { status?: number };
-    res.status(e.status || 502).json({ error: e.message || 'AI job description generation failed.' });
-  }
+  const envelope = await generateJobDescription(parsed.data);
+  res.json(envelope);
 });
 
 app.post('/api/ai/match-candidate', requireAuth, aiLimiter, async (req, res) => {
@@ -1856,13 +1934,8 @@ app.post('/api/ai/match-candidate', requireAuth, aiLimiter, async (req, res) => 
     res.status(400).json({ error: 'Provide both candidate profile/resume text and job description text.' });
     return;
   }
-  try {
-    const result = await matchCandidateToJob(parsed.data.candidateText, parsed.data.jobText);
-    res.json({ result });
-  } catch (err: unknown) {
-    const e = err as Error & { status?: number };
-    res.status(e.status || 502).json({ error: e.message || 'AI candidate matching failed.' });
-  }
+  const envelope = await matchCandidateToJob(parsed.data.candidateText, parsed.data.jobText);
+  res.json(envelope);
 });
 
 app.post('/api/ai/interview-questions', requireAuth, aiLimiter, async (req, res) => {
@@ -1876,18 +1949,13 @@ app.post('/api/ai/interview-questions', requireAuth, aiLimiter, async (req, res)
     res.status(400).json({ error: 'Provide job title, skills, and experience level.' });
     return;
   }
-  try {
-    const result = await generateInterviewQuestions(
-      parsed.data.jobTitle,
-      parsed.data.skills,
-      parsed.data.experienceLevel,
-      parsed.data.mode
-    );
-    res.json({ result });
-  } catch (err: unknown) {
-    const e = err as Error & { status?: number };
-    res.status(e.status || 502).json({ error: e.message || 'AI interview question generation failed.' });
-  }
+  const envelope = await generateInterviewQuestions(
+    parsed.data.jobTitle,
+    parsed.data.skills,
+    parsed.data.experienceLevel,
+    parsed.data.mode
+  );
+  res.json(envelope);
 });
 
 app.post('/api/ai/coach', requireAuth, aiLimiter, async (req, res) => {
@@ -1896,13 +1964,233 @@ app.post('/api/ai/coach', requireAuth, aiLimiter, async (req, res) => {
     res.status(400).json({ error: 'Enter a specific interview or career question.' });
     return;
   }
-  try {
-    const result = await aiCareerCoachReply(parsed.data.question, parsed.data.context || 'JobConnect candidate');
-    res.json({ result });
-  } catch (err: unknown) {
-    const e = err as Error & { status?: number };
-    res.status(e.status || 502).json({ error: e.message || 'AI career advisor request failed.' });
+  const envelope = await aiCareerCoachReply(parsed.data.question, parsed.data.context || 'HireSmart AI candidate');
+  res.json(envelope);
+});
+
+app.post('/api/ai/improve-summary', requireAuth, aiLimiter, async (req, res) => {
+  const parsed = z.object({
+    currentSummary: z.string().max(2000),
+    targetRole: z.string().min(2).max(120),
+    skills: z.array(z.string()).max(20),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide a target role and summary text.' });
+    return;
   }
+  const envelope = await improveResumeSummary(parsed.data.currentSummary, parsed.data.targetRole, parsed.data.skills);
+  res.json(envelope);
+});
+
+app.post('/api/ai/rank-candidates', requireAuth, requireRoles(UserRole.COMPANY_ADMIN, UserRole.HR_MANAGER, UserRole.RECRUITER, UserRole.SUPER_ADMIN), (req: AuthedRequest, res) => {
+  const db = getDb();
+  const jobId = typeof req.body?.jobId === 'string' && req.body.jobId.trim() ? req.body.jobId.trim() : null;
+  const isGlobal = req.auth!.role === UserRole.SUPER_ADMIN;
+  let apps = db.applications.filter((a) => {
+    const job = db.jobs.find((j) => j.id === a.jobId);
+    if (!job) return false;
+    if (!isGlobal && job.companyId !== req.auth!.companyId) return false;
+    if (jobId && job.id !== jobId) return false;
+    return a.status !== ApplicationStatus.WITHDRAWN;
+  });
+  const payload = apps.map((a) => {
+    const job = db.jobs.find((j) => j.id === a.jobId)!;
+    const cand = db.users.find((u) => u.id === a.applicantId);
+    const prof = db.profiles.find((p) => p.userId === a.applicantId);
+    const skills = db.skills.filter((s) => s.userId === a.applicantId).map((s) => s.name);
+    return {
+      applicationId: a.id,
+      candidateName: cand ? `${cand.firstName} ${cand.lastName}` : 'Candidate',
+      jobTitle: job.title,
+      requiredSkills: job.skills,
+      candidateSkills: skills,
+      experienceYears: prof?.experienceYears ?? 0,
+      experienceMin: job.experienceMin,
+      hrRubricScore: a.score,
+    };
+  });
+  res.json(computeExplainableRanking(payload));
+});
+
+app.post('/api/ai/evaluate-answer', requireAuth, aiLimiter, async (req, res) => {
+  const parsed = z.object({
+    jobTitle: z.string().min(2).max(120),
+    question: z.string().min(5).max(800),
+    answer: z.string().min(10).max(4000),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide the job role, question, and at least 10 characters of your answer.' });
+    return;
+  }
+  const envelope = await evaluateMockInterviewAnswer(parsed.data);
+  res.json(envelope);
+});
+
+app.post('/api/ai/skill-gap', requireAuth, aiLimiter, async (req, res) => {
+  const parsed = z.object({
+    candidateSkills: z.string().min(2).max(1500),
+    targetRole: z.string().min(2).max(120),
+    jobRequirements: z.string().min(10).max(6000),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide your current skills, target role, and job requirements.' });
+    return;
+  }
+  const envelope = await analyzeSkillGapWithCourses(parsed.data);
+  res.json(envelope);
+});
+
+app.post('/api/ai/career-roadmap', requireAuth, aiLimiter, async (req, res) => {
+  const parsed = z.object({
+    currentRole: z.string().min(2).max(120),
+    targetRole: z.string().min(2).max(120),
+    currentSkills: z.string().max(1500),
+    experienceYears: z.coerce.number().min(0).max(50),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide your current role, target role, and experience years.' });
+    return;
+  }
+  const envelope = await generateCareerRoadmap(parsed.data);
+  res.json(envelope);
+});
+
+app.post('/api/ai/cover-letter', requireAuth, aiLimiter, async (req, res) => {
+  const parsed = z.object({
+    candidateName: z.string().min(2).max(120),
+    candidateSummary: z.string().min(10).max(2500),
+    jobTitle: z.string().min(2).max(120),
+    companyName: z.string().min(1).max(120),
+    jobDescription: z.string().min(10).max(6000),
+    tone: z.enum(['Professional', 'Confident', 'Concise']).default('Professional'),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Complete candidate details, target role, company, and job description.' });
+    return;
+  }
+  const envelope = await generateCoverLetter(parsed.data);
+  res.json(envelope);
+});
+
+app.post('/api/ai/salary-predict', requireAuth, aiLimiter, async (req, res) => {
+  const parsed = z.object({
+    role: z.string().min(2).max(120),
+    skills: z.string().min(2).max(600),
+    experienceYears: z.coerce.number().min(0).max(45),
+    location: z.string().min(2).max(120),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide role, skills, experience years, and location.' });
+    return;
+  }
+  const envelope = await predictSalaryRange(parsed.data);
+  res.json(envelope);
+});
+
+// Fake Job Detection scanner for Super Admins
+app.get('/api/admin/suspicious-jobs', requireAuth, requireRoles(UserRole.SUPER_ADMIN), (_req, res) => {
+  const db = getDb();
+  const reports = db.jobs.map((j) => {
+    const cmp = db.companies.find((c) => c.id === j.companyId);
+    const hasReports = db.complaints.filter((c) =>
+      c.subject.toLowerCase().includes(j.title.toLowerCase()) ||
+      c.description.toLowerCase().includes(j.id.toLowerCase())
+    ).length;
+    const scan = detectSuspiciousJob({
+      title: j.title,
+      description: j.description,
+      salaryMin: j.salaryMin,
+      salaryMax: j.salaryMax,
+      companyVerified: cmp?.verificationStatus === VerificationStatus.VERIFIED,
+      hasReports,
+    });
+    return {
+      jobId: j.id,
+      title: j.title,
+      companyName: cmp?.name || 'Unknown Company',
+      status: j.status,
+      ...scan,
+    };
+  }).sort((a, b) => b.riskScore - a.riskScore);
+  res.json({ reports });
+});
+
+// Real DB-derived Career Achievement Badges
+app.get('/api/profile/badges', requireAuth, (req: AuthedRequest, res) => {
+  const db = getDb();
+  const uid = req.auth!.userId;
+  const user = db.users.find((u) => u.id === uid);
+  const profile = db.profiles.find((p) => p.userId === uid);
+  const skillCount = db.skills.filter((s) => s.userId === uid).length;
+  const resumeCount = db.resumes.filter((r) => r.userId === uid).length;
+  const appCount = db.applications.filter((a) => a.applicantId === uid).length;
+  const assessmentBest = Math.max(
+    0,
+    ...db.assessmentResults.filter((a) => a.userId === uid).map((a) => a.scorePercent)
+  );
+  const reviewCount = db.companyReviews.filter((r) => r.authorId === uid).length;
+  const company = user?.companyId ? db.companies.find((c) => c.id === user.companyId) : null;
+
+  const badges = [
+    {
+      id: 'verified_member',
+      title: 'Verified Account',
+      desc: 'Email address verified on HireSmart AI',
+      earned: Boolean(user?.isEmailVerified),
+    },
+    {
+      id: 'skill_builder',
+      title: 'Skill Builder',
+      desc: 'Added 4+ verified skills to profile',
+      earned: skillCount >= 4,
+    },
+    {
+      id: 'resume_ready',
+      title: 'Resume Ready',
+      desc: 'Saved at least 1 structured PDF resume',
+      earned: resumeCount >= 1,
+    },
+    {
+      id: 'active_applicant',
+      title: 'Active Applicant',
+      desc: 'Submitted at least 1 job application',
+      earned: appCount >= 1,
+    },
+    {
+      id: 'assessment_ace',
+      title: 'Assessment Ace',
+      desc: 'Scored 70%+ on a timed skill test',
+      earned: assessmentBest >= 70,
+    },
+    {
+      id: 'community_voice',
+      title: 'Community Reviewer',
+      desc: 'Shared feedback on an employer',
+      earned: reviewCount >= 1,
+    },
+    ...(company
+      ? [{
+          id: 'verified_employer',
+          title: 'Verified Employer',
+          desc: 'Company approved by platform admin',
+          earned: company.verificationStatus === VerificationStatus.VERIFIED,
+        }]
+      : []),
+    ...(profile && profile.experienceYears >= 5
+      ? [{
+          id: 'senior_talent',
+          title: 'Experienced Pro',
+          desc: '5+ years of documented industry experience',
+          earned: true,
+        }]
+      : []),
+  ];
+
+  res.json({
+    badges,
+    earnedCount: badges.filter((b) => b.earned).length,
+    totalCount: badges.length,
+  });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2063,6 +2351,446 @@ app.patch('/api/admin/complaints/:id', requireAuth, requireRoles(UserRole.SUPER_
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+// SmartHire Extensions: Company Reviews, Job Alerts, Announcements, Taxonomy,
+// Subscriptions & Django Backend Source Viewer
+// ─────────────────────────────────────────────────────────────────────────────
+
+app.get('/api/companies/:id/reviews', (req, res) => {
+  const db = getDb();
+  const reviews = db.companyReviews
+    .filter((r) => r.companyId === req.params.id)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const averageRating = reviews.length
+    ? Number((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1))
+    : null;
+  res.json({ reviews, averageRating, count: reviews.length });
+});
+
+app.post('/api/companies/:id/reviews', requireAuth, (req: AuthedRequest, res) => {
+  const parsed = z.object({
+    rating: z.number().int().min(1).max(5),
+    title: z.string().min(3).max(120),
+    pros: z.string().max(600).optional(),
+    cons: z.string().max(600).optional(),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide a 1–5 rating and a short review title.' });
+    return;
+  }
+  const db = getDb();
+  const company = db.companies.find((c) => c.id === req.params.id);
+  if (!company) {
+    res.status(404).json({ error: 'Company not found.' });
+    return;
+  }
+  const author = db.users.find((u) => u.id === req.auth!.userId);
+  const existing = db.companyReviews.find((r) => r.companyId === company.id && r.authorId === req.auth!.userId);
+  const now = new Date().toISOString();
+  if (existing) {
+    existing.rating = parsed.data.rating;
+    existing.title = parsed.data.title.trim();
+    existing.pros = (parsed.data.pros || '').trim();
+    existing.cons = (parsed.data.cons || '').trim();
+    existing.createdAt = now;
+    saveDb(db);
+    res.json({ review: existing, updated: true });
+    return;
+  }
+  const review = {
+    id: genId('rev'),
+    companyId: company.id,
+    authorId: req.auth!.userId,
+    authorName: author ? `${author.firstName} ${author.lastName}` : req.auth!.email,
+    rating: parsed.data.rating,
+    title: parsed.data.title.trim(),
+    pros: (parsed.data.pros || '').trim(),
+    cons: (parsed.data.cons || '').trim(),
+    createdAt: now,
+  };
+  db.companyReviews.unshift(review);
+  saveDb(db);
+  res.status(201).json({ review });
+});
+
+app.get('/api/job-alerts', requireAuth, (req: AuthedRequest, res) => {
+  const db = getDb();
+  const alerts = db.jobAlerts
+    .filter((a) => a.userId === req.auth!.userId)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  res.json({ alerts });
+});
+
+app.post('/api/job-alerts', requireAuth, (req: AuthedRequest, res) => {
+  const parsed = z.object({
+    keyword: z.string().min(2).max(100),
+    location: z.string().max(100).optional(),
+    workMode: z.string().max(30).optional(),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide a keyword (at least 2 characters) for the job alert.' });
+    return;
+  }
+  const db = getDb();
+  const alert = {
+    id: genId('alt'),
+    userId: req.auth!.userId,
+    keyword: parsed.data.keyword.trim(),
+    location: (parsed.data.location || 'Any').trim(),
+    workMode: (parsed.data.workMode || 'ANY').trim(),
+    isActive: true,
+    createdAt: new Date().toISOString(),
+  };
+  db.jobAlerts.unshift(alert);
+  saveDb(db);
+  res.status(201).json({ alert });
+});
+
+app.patch('/api/job-alerts/:id', requireAuth, (req: AuthedRequest, res) => {
+  const db = getDb();
+  const alert = db.jobAlerts.find((a) => a.id === req.params.id && a.userId === req.auth!.userId);
+  if (!alert) {
+    res.status(404).json({ error: 'Job alert not found.' });
+    return;
+  }
+  if (typeof req.body.isActive === 'boolean') alert.isActive = req.body.isActive;
+  saveDb(db);
+  res.json({ alert });
+});
+
+app.delete('/api/job-alerts/:id', requireAuth, (req: AuthedRequest, res) => {
+  const db = getDb();
+  const idx = db.jobAlerts.findIndex((a) => a.id === req.params.id && a.userId === req.auth!.userId);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Job alert not found.' });
+    return;
+  }
+  db.jobAlerts.splice(idx, 1);
+  saveDb(db);
+  res.json({ deleted: true });
+});
+
+app.get('/api/announcements', optionalAuth, (req: AuthedRequest, res) => {
+  const db = getDb();
+  const role = req.auth?.role;
+  const items = db.announcements
+    .filter((a) => {
+      if (!a.isActive) return false;
+      if (a.audience === 'ALL') return true;
+      if (role === UserRole.SUPER_ADMIN) return true;
+      if (a.audience === 'JOB_SEEKER' && role === UserRole.JOB_SEEKER) return true;
+      if (a.audience === 'EMPLOYERS' && role && isCompanyStaff(role)) return true;
+      return false;
+    })
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  res.json({ announcements: items });
+});
+
+app.get('/api/admin/taxonomy', requireAuth, requireRoles(UserRole.SUPER_ADMIN), (_req, res) => {
+  const db = getDb();
+  res.json({
+    categories: db.categories,
+    industries: db.industries,
+    masterSkills: db.masterSkills,
+    announcements: db.announcements,
+  });
+});
+
+app.post('/api/admin/categories', requireAuth, requireRoles(UserRole.SUPER_ADMIN), (req: AuthedRequest, res) => {
+  const parsed = z.object({ name: z.string().min(2).max(80), description: z.string().max(200).optional() }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Category name is required.' });
+    return;
+  }
+  const db = getDb();
+  const cat = {
+    id: genId('cat'),
+    name: parsed.data.name.trim(),
+    slug: parsed.data.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    description: (parsed.data.description || '').trim(),
+  };
+  db.categories.push(cat);
+  recordAudit(db, getActor(req), 'CATEGORY_CREATED', 'JobCategory', cat.id, `Added category "${cat.name}".`);
+  saveDb(db);
+  res.status(201).json({ category: cat });
+});
+
+app.delete('/api/admin/categories/:id', requireAuth, requireRoles(UserRole.SUPER_ADMIN), (req, res) => {
+  const db = getDb();
+  const idx = db.categories.findIndex((c) => c.id === req.params.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Category not found.' });
+    return;
+  }
+  db.categories.splice(idx, 1);
+  saveDb(db);
+  res.json({ deleted: true });
+});
+
+app.post('/api/admin/industries', requireAuth, requireRoles(UserRole.SUPER_ADMIN), (req, res) => {
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  if (name.length < 2) {
+    res.status(400).json({ error: 'Industry name is required.' });
+    return;
+  }
+  const db = getDb();
+  const industry = { id: genId('ind'), name: name.slice(0, 100) };
+  db.industries.push(industry);
+  saveDb(db);
+  res.status(201).json({ industry });
+});
+
+app.delete('/api/admin/industries/:id', requireAuth, requireRoles(UserRole.SUPER_ADMIN), (req, res) => {
+  const db = getDb();
+  const idx = db.industries.findIndex((i) => i.id === req.params.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Industry not found.' });
+    return;
+  }
+  db.industries.splice(idx, 1);
+  saveDb(db);
+  res.json({ deleted: true });
+});
+
+app.post('/api/admin/master-skills', requireAuth, requireRoles(UserRole.SUPER_ADMIN), (req, res) => {
+  const parsed = z.object({ name: z.string().min(1).max(60), category: z.string().min(2).max(40) }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Skill name and category are required.' });
+    return;
+  }
+  const db = getDb();
+  const skill = { id: genId('msk'), name: parsed.data.name.trim(), category: parsed.data.category.trim() };
+  db.masterSkills.push(skill);
+  saveDb(db);
+  res.status(201).json({ skill });
+});
+
+app.delete('/api/admin/master-skills/:id', requireAuth, requireRoles(UserRole.SUPER_ADMIN), (req, res) => {
+  const db = getDb();
+  const idx = db.masterSkills.findIndex((s) => s.id === req.params.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Skill not found.' });
+    return;
+  }
+  db.masterSkills.splice(idx, 1);
+  saveDb(db);
+  res.json({ deleted: true });
+});
+
+app.post('/api/admin/announcements', requireAuth, requireRoles(UserRole.SUPER_ADMIN), (req: AuthedRequest, res) => {
+  const parsed = z.object({
+    title: z.string().min(3).max(120),
+    body: z.string().min(8).max(600),
+    audience: z.enum(['ALL', 'JOB_SEEKER', 'EMPLOYERS']),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide title, message body, and target audience.' });
+    return;
+  }
+  const db = getDb();
+  const announcement = {
+    id: genId('ann'),
+    title: parsed.data.title.trim(),
+    body: parsed.data.body.trim(),
+    audience: parsed.data.audience,
+    isActive: true,
+    createdByEmail: req.auth!.email,
+    createdAt: new Date().toISOString(),
+  };
+  db.announcements.unshift(announcement);
+  recordAudit(db, getActor(req), 'ANNOUNCEMENT_PUBLISHED', 'Announcement', announcement.id, `Published "${announcement.title}".`);
+  saveDb(db);
+  res.status(201).json({ announcement });
+});
+
+app.patch('/api/admin/announcements/:id', requireAuth, requireRoles(UserRole.SUPER_ADMIN), (req, res) => {
+  const db = getDb();
+  const ann = db.announcements.find((a) => a.id === req.params.id);
+  if (!ann) {
+    res.status(404).json({ error: 'Announcement not found.' });
+    return;
+  }
+  if (typeof req.body.isActive === 'boolean') ann.isActive = req.body.isActive;
+  saveDb(db);
+  res.json({ announcement: ann });
+});
+
+app.get('/api/admin/subscriptions', requireAuth, requireRoles(UserRole.SUPER_ADMIN), (_req, res) => {
+  const db = getDb();
+  const items = db.subscriptions.map((s) => ({
+    ...s,
+    companyName: db.companies.find((c) => c.id === s.companyId)?.name || 'Unknown Company',
+  }));
+  const activeMrr = items
+    .filter((s) => s.status === 'Active')
+    .reduce((sum, s) => sum + s.monthlyAmountUsd, 0);
+  const byPlan = {
+    Starter: items.filter((s) => s.plan === 'Starter').reduce((sum, s) => sum + s.monthlyAmountUsd, 0),
+    Growth: items.filter((s) => s.plan === 'Growth').reduce((sum, s) => sum + s.monthlyAmountUsd, 0),
+    Enterprise: items.filter((s) => s.plan === 'Enterprise').reduce((sum, s) => sum + s.monthlyAmountUsd, 0),
+  };
+  res.json({
+    subscriptions: items,
+    summary: {
+      mrr: activeMrr,
+      arr: activeMrr * 12,
+      activeCount: items.filter((s) => s.status === 'Active').length,
+      trialCount: items.filter((s) => s.status === 'Trial').length,
+      pastDueCount: items.filter((s) => s.status === 'Past Due').length,
+      byPlan,
+    },
+  });
+});
+
+// Explicit allowlist loader for the bundled Django + MySQL source code
+const DJANGO_ALLOWED_FILES = [
+  'README.md',
+  'requirements.txt',
+  'manage.py',
+  'smarthire/settings.py',
+  'smarthire/urls.py',
+  'smarthire/wsgi.py',
+  'core/models.py',
+  'core/permissions.py',
+  'core/serializers.py',
+  'core/views.py',
+  'core/urls.py',
+  'core/ai_engine.py',
+  'core/migrations/0001_initial.py',
+];
+
+app.get('/api/architecture/django-files', (_req, res) => {
+  const rootDir = path.resolve(process.cwd(), 'django_backend');
+  const rootPrefix = rootDir + path.sep;
+  const files = DJANGO_ALLOWED_FILES.map((relPath) => {
+    const resolved = path.resolve(rootDir, relPath);
+    if (!resolved.startsWith(rootPrefix) || !fs.existsSync(resolved)) {
+      return null;
+    }
+    return {
+      path: relPath,
+      content: fs.readFileSync(resolved, 'utf8'),
+    };
+  }).filter(Boolean);
+  res.json({ files });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// N2. Video Academy Progress Tracking & Hosted Video Overrides
+// ─────────────────────────────────────────────────────────────────────────────
+
+function isSafeVideoUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('/uploads/')) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+app.get('/api/academy/overrides', (_req, res) => {
+  const db = getDb();
+  res.json({ overrides: db.videoOverrides || [] });
+});
+
+app.put('/api/academy/overrides/:videoId', requireAuth, requireRoles(UserRole.SUPER_ADMIN), (req: AuthedRequest, res) => {
+  const videoId = String(req.params.videoId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
+  if (!videoId) {
+    res.status(400).json({ error: 'Invalid video ID.' });
+    return;
+  }
+  const parsed = z.object({
+    videoUrl: z.string().min(5).max(500),
+    provider: z.enum(['mp4', 'webm', 'youtube', 'vimeo']),
+    label: z.string().max(120).optional(),
+  }).safeParse(req.body);
+  if (!parsed.success || !isSafeVideoUrl(parsed.data.videoUrl)) {
+    res.status(400).json({ error: 'Provide a valid https:// video URL or /uploads/ path.' });
+    return;
+  }
+  const db = getDb();
+  const actor = db.users.find((u) => u.id === req.auth!.userId);
+  const now = new Date().toISOString();
+  const entry = {
+    videoId,
+    videoUrl: parsed.data.videoUrl.trim(),
+    provider: parsed.data.provider,
+    label: parsed.data.label?.trim() || 'Hosted Video',
+    updatedByEmail: actor?.email || 'admin',
+    updatedAt: now,
+  };
+  if (!Array.isArray(db.videoOverrides)) db.videoOverrides = [];
+  const idx = db.videoOverrides.findIndex((o) => o.videoId === videoId);
+  if (idx >= 0) db.videoOverrides[idx] = entry;
+  else db.videoOverrides.push(entry);
+  if (actor) {
+    recordAudit(db, { id: actor.id, email: actor.email, role: actor.role }, 'VIDEO_OVERRIDE_SAVED', 'VideoOverride', videoId, `Attached ${entry.provider} video URL for ${videoId}.`);
+  }
+  saveDb(db);
+  res.json({ override: entry });
+});
+
+app.delete('/api/academy/overrides/:videoId', requireAuth, requireRoles(UserRole.SUPER_ADMIN), (req: AuthedRequest, res) => {
+  const videoId = String(req.params.videoId || '');
+  const db = getDb();
+  db.videoOverrides = (db.videoOverrides || []).filter((o) => o.videoId !== videoId);
+  saveDb(db);
+  res.json({ ok: true });
+});
+
+app.get('/api/academy/progress', requireAuth, (req: AuthedRequest, res) => {
+  const db = getDb();
+  const list = (db.videoProgress || [])
+    .filter((p) => p.userId === req.auth!.userId)
+    .sort((a, b) => (a.lastWatchedAt < b.lastWatchedAt ? 1 : -1));
+  res.json({ progress: list });
+});
+
+app.post('/api/academy/progress', requireAuth, (req: AuthedRequest, res) => {
+  const parsed = z.object({
+    videoId: z.string().min(1).max(80).regex(/^[a-zA-Z0-9_-]+$/),
+    watchedSeconds: z.number().min(0).max(36000),
+    durationSeconds: z.number().min(1).max(36000),
+    completed: z.boolean().optional(),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid progress payload.' });
+    return;
+  }
+  const db = getDb();
+  if (!Array.isArray(db.videoProgress)) db.videoProgress = [];
+  const uid = req.auth!.userId;
+  const pct = Math.min(100, Math.round((parsed.data.watchedSeconds / parsed.data.durationSeconds) * 100));
+  const isCompleted = Boolean(parsed.data.completed || pct >= 90);
+  const now = new Date().toISOString();
+  const existing = db.videoProgress.find((p) => p.userId === uid && p.videoId === parsed.data.videoId);
+  if (existing) {
+    existing.watchedSeconds = Math.max(existing.watchedSeconds, parsed.data.watchedSeconds);
+    existing.durationSeconds = parsed.data.durationSeconds;
+    existing.percentComplete = Math.max(existing.percentComplete, isCompleted ? 100 : pct);
+    existing.completed = existing.completed || isCompleted;
+    existing.lastWatchedAt = now;
+    saveDb(db);
+    res.json({ progress: existing });
+    return;
+  }
+  const created = {
+    id: genId('vpr'),
+    userId: uid,
+    videoId: parsed.data.videoId,
+    watchedSeconds: parsed.data.watchedSeconds,
+    durationSeconds: parsed.data.durationSeconds,
+    percentComplete: isCompleted ? 100 : pct,
+    completed: isCompleted,
+    lastWatchedAt: now,
+  };
+  db.videoProgress.unshift(created);
+  saveDb(db);
+  res.json({ progress: created });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // O. Analytics & CSV/Excel Export
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -2077,7 +2805,8 @@ app.get('/api/analytics/summary', requireAuth, requireRoles(UserRole.SUPER_ADMIN
     Applied: scopedApps.filter((a) => a.status === ApplicationStatus.APPLIED).length,
     'Under Review': scopedApps.filter((a) => a.status === ApplicationStatus.UNDER_REVIEW).length,
     Shortlisted: scopedApps.filter((a) => a.status === ApplicationStatus.SHORTLISTED).length,
-    'Interview Scheduled': scopedApps.filter((a) => a.status === ApplicationStatus.INTERVIEW_SCHEDULED).length,
+    Assessment: scopedApps.filter((a) => a.status === ApplicationStatus.ASSESSMENT).length,
+    Interview: scopedApps.filter((a) => a.status === ApplicationStatus.INTERVIEW_SCHEDULED).length,
     Selected: scopedApps.filter((a) => a.status === ApplicationStatus.SELECTED).length,
     Rejected: scopedApps.filter((a) => a.status === ApplicationStatus.REJECTED).length,
   };
@@ -2177,7 +2906,7 @@ app.get('/api/analytics/export-csv', requireAuth, requireRoles(UserRole.SUPER_AD
   });
   const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader('Content-Disposition', 'attachment; filename="jobconnect-recruitment-report.csv"');
+  res.setHeader('Content-Disposition', 'attachment; filename="smarthire-recruitment-report.csv"');
   res.send(csv);
 });
 
@@ -2192,6 +2921,7 @@ app.use('/api', (_req, res) => {
 
 async function start() {
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -2208,7 +2938,7 @@ async function start() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`JobConnect server listening on http://localhost:${PORT}`);
+    console.log(`SmartHire server listening on http://localhost:${PORT}`);
   });
 }
 

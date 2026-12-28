@@ -9,15 +9,19 @@ import {
   MapPin,
   Search,
   Sparkles,
+  Star,
+  Trash2,
 } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import {
   APPLICATION_STATUS_LABELS,
   ApplicationStatus,
   Company,
+  CompanyReview,
   CustomUser,
   EmploymentType,
   Job,
+  JobAlert,
   JobCategory,
   Resume,
   UserRole,
@@ -30,8 +34,10 @@ import {
   formatShortDate,
   Modal,
   SectionHeader,
+  SkeletonCard,
   StatusIndicator,
 } from '../ui/Primitives';
+import { FeatureVideoBanner } from '../academy/FeatureVideoBanner';
 
 export interface SearchJob extends Job {
   company: Company | null;
@@ -62,8 +68,19 @@ export function JobBoardView({
   onRequireAuth: () => void;
   onOpenAiMatch?: (job: SearchJob) => void;
 }) {
-  const [subTab, setSubTab] = useState<'all' | 'recommended' | 'saved'>('all');
+  const [subTab, setSubTab] = useState<'all' | 'recommended' | 'saved' | 'alerts'>('all');
   const [jobs, setJobs] = useState<SearchJob[]>([]);
+  const [alerts, setAlerts] = useState<JobAlert[]>([]);
+  const [alertKeyword, setAlertKeyword] = useState('');
+  const [alertLocation, setAlertLocation] = useState('');
+  const [alertWorkMode, setAlertWorkMode] = useState('ANY');
+  const [companyReviews, setCompanyReviews] = useState<CompanyReview[]>([]);
+  const [avgRating, setAvgRating] = useState<number | null>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [revRating, setRevRating] = useState(5);
+  const [revTitle, setRevTitle] = useState('');
+  const [revPros, setRevPros] = useState('');
+  const [revCons, setRevCons] = useState('');
   const [categories, setCategories] = useState<JobCategory[]>([]);
   const [recommended, setRecommended] = useState<SearchJob[]>([]);
   const [savedList, setSavedList] = useState<SearchJob[]>([]);
@@ -139,14 +156,16 @@ export function JobBoardView({
   const fetchPersonalLists = useCallback(async () => {
     if (!user) return;
     try {
-      const [recData, savData, resData] = await Promise.all([
+      const [recData, savData, resData, alertData] = await Promise.all([
         apiRequest<{ jobs: SearchJob[] }>('/api/jobs/recommended'),
         apiRequest<{ savedJobs: Array<{ job: SearchJob }> }>('/api/saved-jobs'),
         apiRequest<{ resumes: Resume[] }>('/api/resumes'),
+        apiRequest<{ alerts: JobAlert[] }>('/api/job-alerts'),
       ]);
       setRecommended(recData.jobs);
       setSavedList(savData.savedJobs.map((s) => s.job));
       setResumes(resData.resumes);
+      setAlerts(alertData.alerts);
       const primary = resData.resumes.find((r) => r.isPrimary) || resData.resumes[0];
       if (primary) setSelectedResumeId(primary.id);
     } catch {
@@ -161,6 +180,21 @@ export function JobBoardView({
   useEffect(() => {
     fetchPersonalLists();
   }, [fetchPersonalLists]);
+
+  useEffect(() => {
+    const cid = selectedJob?.companyId;
+    if (!cid) {
+      setCompanyReviews([]);
+      setAvgRating(null);
+      return;
+    }
+    apiRequest<{ reviews: CompanyReview[]; averageRating: number | null }>(`/api/companies/${cid}/reviews`)
+      .then((res) => {
+        setCompanyReviews(res.reviews);
+        setAvgRating(res.averageRating);
+      })
+      .catch(() => {});
+  }, [selectedJob?.companyId]);
 
   const handleOpenJob = (job: SearchJob) => {
     setSelectedJob(job);
@@ -239,6 +273,65 @@ export function JobBoardView({
     }
   };
 
+  const handleCreateAlert = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiRequest('/api/job-alerts', {
+        method: 'POST',
+        body: JSON.stringify({ keyword: alertKeyword, location: alertLocation, workMode: alertWorkMode }),
+      });
+      setAlertKeyword('');
+      setAlertLocation('');
+      onToast('success', 'Job alert created.');
+      fetchPersonalLists();
+    } catch (err) {
+      onToast('error', (err as Error).message);
+    }
+  };
+
+  const handleToggleAlert = async (a: JobAlert) => {
+    try {
+      await apiRequest(`/api/job-alerts/${a.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isActive: !a.isActive }),
+      });
+      fetchPersonalLists();
+    } catch (err) {
+      onToast('error', (err as Error).message);
+    }
+  };
+
+  const handleDeleteAlert = async (id: string) => {
+    try {
+      await apiRequest(`/api/job-alerts/${id}`, { method: 'DELETE' });
+      onToast('success', 'Job alert removed.');
+      fetchPersonalLists();
+    } catch (err) {
+      onToast('error', (err as Error).message);
+    }
+  };
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedJob?.companyId) return;
+    try {
+      await apiRequest(`/api/companies/${selectedJob.companyId}/reviews`, {
+        method: 'POST',
+        body: JSON.stringify({ rating: revRating, title: revTitle, pros: revPros, cons: revCons }),
+      });
+      onToast('success', 'Company review saved.');
+      setReviewOpen(false);
+      setRevTitle('');
+      setRevPros('');
+      setRevCons('');
+      const refreshed = await apiRequest<{ reviews: CompanyReview[]; averageRating: number | null }>(`/api/companies/${selectedJob.companyId}/reviews`);
+      setCompanyReviews(refreshed.reviews);
+      setAvgRating(refreshed.averageRating);
+    } catch (err) {
+      onToast('error', (err as Error).message);
+    }
+  };
+
   const clearFilters = () => {
     setQ('');
     setLocation('');
@@ -286,10 +379,68 @@ export function JobBoardView({
               >
                 Saved ({savedList.length})
               </button>
+              <button
+                onClick={() => setSubTab('alerts')}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
+                  subTab === 'alerts' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Job Alerts ({alerts.length})
+              </button>
             </div>
           )
         }
       />
+      <FeatureVideoBanner videoId="cand-search" user={user} />
+
+      {subTab === 'alerts' && user && (
+        <div className="space-y-5 max-w-3xl">
+          <form onSubmit={handleCreateAlert} className="bg-white border border-slate-200 rounded-xl p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium text-slate-700 mb-1">Keyword / Skill</label>
+              <input required minLength={2} value={alertKeyword} onChange={(e) => setAlertKeyword(e.target.value)} placeholder="e.g. Django, React, Data" className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Location</label>
+              <input value={alertLocation} onChange={(e) => setAlertLocation(e.target.value)} placeholder="Any / Remote" className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+            </div>
+            <button type="submit" className="px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-blue-800 whitespace-nowrap">
+              Create Alert
+            </button>
+            <div className="sm:col-span-4 flex items-center gap-3 text-xs">
+              <span className="text-slate-500">Work Mode:</span>
+              {['ANY', 'REMOTE', 'HYBRID', 'ONSITE'].map((m) => (
+                <button type="button" key={m} onClick={() => setAlertWorkMode(m)} className={`px-2.5 py-1 rounded border ${alertWorkMode === m ? 'border-blue-700 bg-blue-50 text-blue-900 font-medium' : 'border-slate-200 text-slate-600'}`}>
+                  {m === 'ANY' ? 'Any' : m.charAt(0) + m.slice(1).toLowerCase()}
+                </button>
+              ))}
+            </div>
+          </form>
+
+          <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
+            {alerts.length === 0 ? (
+              <p className="p-6 text-xs text-slate-500 text-center">No personalized job alerts yet. Create one above to track matching roles.</p>
+            ) : (
+              alerts.map((a) => (
+                <div key={a.id} className="px-5 py-3.5 flex items-center justify-between gap-3 text-xs">
+                  <div>
+                    <p className="font-semibold text-slate-900">{a.keyword}</p>
+                    <p className="text-slate-500">{a.location} · {a.workMode}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button onClick={() => handleToggleAlert(a)} className={`px-2.5 py-1 rounded border font-medium ${a.isActive ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-500'}`}>
+                      {a.isActive ? 'Active' : 'Paused'}
+                    </button>
+                    <button onClick={() => handleDeleteAlert(a.id)} aria-label="Delete alert" className="text-slate-400 hover:text-red-600">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
 
       {subTab === 'all' && (
         <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
@@ -389,15 +540,80 @@ export function JobBoardView({
               Reset Filters
             </button>
           </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[#64748B] font-medium">Quick filters:</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmploymentType(employmentType === EmploymentType.INTERNSHIP ? '' : EmploymentType.INTERNSHIP);
+                  setPage(1);
+                }}
+                className={`px-2.5 py-0.5 rounded-md border transition-colors ${
+                  employmentType === EmploymentType.INTERNSHIP
+                    ? 'border-[#4169E1] bg-blue-50 text-[#4169E1] font-semibold'
+                    : 'border-slate-200 text-[#64748B] hover:border-[#4169E1] hover:text-[#4169E1]'
+                }`}
+              >
+                Internships
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMaxExperience(maxExperience === '1' ? '' : '1');
+                  setPage(1);
+                }}
+                className={`px-2.5 py-0.5 rounded-md border transition-colors ${
+                  maxExperience === '1'
+                    ? 'border-[#4169E1] bg-blue-50 text-[#4169E1] font-semibold'
+                    : 'border-slate-200 text-[#64748B] hover:border-[#4169E1] hover:text-[#4169E1]'
+                }`}
+              >
+                Fresher (0–1 yrs)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setWorkMode(workMode === WorkMode.REMOTE ? '' : WorkMode.REMOTE);
+                  setPage(1);
+                }}
+                className={`px-2.5 py-0.5 rounded-md border transition-colors ${
+                  workMode === WorkMode.REMOTE
+                    ? 'border-[#4169E1] bg-blue-50 text-[#4169E1] font-semibold'
+                    : 'border-slate-200 text-[#64748B] hover:border-[#4169E1] hover:text-[#4169E1]'
+                }`}
+              >
+                Remote / WFH
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[#64748B] font-medium">Popular skills:</span>
+              {['Python', 'Django', 'React', 'TypeScript', 'MySQL', 'AWS'].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => { setSkill(s); setPage(1); }}
+                  className={`px-2.5 py-0.5 rounded-md border transition-colors ${
+                    skill.toLowerCase() === s.toLowerCase()
+                      ? 'border-[#4169E1] bg-blue-50 text-[#4169E1] font-semibold'
+                      : 'border-slate-200 text-[#64748B] hover:border-[#4169E1] hover:text-[#4169E1]'
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
       {/* Results Layout */}
+      {subTab !== 'alerts' && (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 space-y-3">
           {loading ? (
             Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-28 bg-white border border-slate-200 rounded-xl animate-pulse" />
+              <SkeletonCard key={i} rows={3} />
             ))
           ) : activeList.length === 0 ? (
             <EmptyState
@@ -417,8 +633,10 @@ export function JobBoardView({
                 <div
                   key={job.id}
                   onClick={() => handleOpenJob(job)}
-                  className={`bg-white border rounded-xl p-5 cursor-pointer transition-colors ${
-                    isActive ? 'border-blue-700 bg-blue-50/20' : 'border-slate-200 hover:border-slate-400'
+                  className={`sh-card-hover bg-white dark:bg-[#111C38] border rounded-2xl p-5 cursor-pointer transition-all ${
+                    isActive
+                      ? 'border-[#4169E1] ring-2 ring-[#4169E1]/15'
+                      : 'border-slate-200 dark:border-[#203159] hover:border-[#4169E1]/60'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -573,19 +791,19 @@ export function JobBoardView({
                 {!user ? (
                   <button
                     onClick={onRequireAuth}
-                    className="flex-1 py-2.5 px-4 text-sm font-medium text-white bg-blue-800 rounded-lg hover:bg-blue-900 transition-colors"
+                    className="flex-1 py-2.5 px-4 text-sm font-semibold text-white sh-btn-gradient rounded-xl"
                   >
                     Sign in to Apply
                   </button>
                 ) : user.role === UserRole.JOB_SEEKER ? (
                   selectedJob.myApplicationStatus && selectedJob.myApplicationStatus !== ApplicationStatus.WITHDRAWN ? (
-                    <div className="flex-1 py-2.5 px-4 text-sm font-medium text-blue-800 bg-blue-50 border border-blue-200 rounded-lg text-center">
+                    <div className="flex-1 py-2.5 px-4 text-sm font-semibold text-[#4169E1] bg-blue-50 border border-blue-200 rounded-xl text-center">
                       Applied · {APPLICATION_STATUS_LABELS[selectedJob.myApplicationStatus]}
                     </div>
                   ) : (
                     <button
                       onClick={() => setApplyOpen(true)}
-                      className="flex-1 py-2.5 px-4 text-sm font-medium text-white bg-blue-800 rounded-lg hover:bg-blue-900 transition-colors"
+                      className="flex-1 py-2.5 px-4 text-sm font-semibold text-white sh-btn-gradient rounded-xl"
                     >
                       Apply Now
                     </button>
@@ -643,6 +861,41 @@ export function JobBoardView({
                   <h4 className="font-semibold text-slate-900 mb-1">Required Skills</h4>
                   <p className="text-slate-700">{selectedJob.skills.join(' · ')}</p>
                 </div>
+
+                {/* Company Reviews & Ratings */}
+                <div className="pt-4 border-t border-slate-100 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-semibold text-slate-900 inline-flex items-center gap-1.5">
+                      Company Reviews
+                      {avgRating !== null && (
+                        <span className="inline-flex items-center gap-1 text-amber-700 font-mono tabular-nums">
+                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                          {avgRating} ({companyReviews.length})
+                        </span>
+                      )}
+                    </h4>
+                    {user && (
+                      <button onClick={() => setReviewOpen(true)} className="text-blue-800 font-medium hover:underline">
+                        Write Review
+                      </button>
+                    )}
+                  </div>
+                  {companyReviews.length === 0 ? (
+                    <p className="text-slate-500">No reviews posted yet for this employer.</p>
+                  ) : (
+                    companyReviews.slice(0, 3).map((r) => (
+                      <div key={r.id} className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-semibold text-slate-900">{r.title}</p>
+                          <span className="font-mono text-amber-700 tabular-nums">{r.rating}/5</span>
+                        </div>
+                        <p className="text-slate-500">By {r.authorName} · {formatShortDate(r.createdAt)}</p>
+                        {r.pros && <p className="text-slate-700">Pros: {r.pros}</p>}
+                        {r.cons && <p className="text-slate-600">Cons: {r.cons}</p>}
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
             </div>
           ) : (
@@ -653,6 +906,7 @@ export function JobBoardView({
           )}
         </div>
       </div>
+      )}
 
       {/* Apply Modal */}
       <Modal
@@ -744,6 +998,38 @@ export function JobBoardView({
             <button type="submit" className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700">
               Submit Report
             </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Company Review Modal */}
+      <Modal open={reviewOpen} onClose={() => setReviewOpen(false)} title={`Review ${selectedJob?.company?.name || 'Company'}`}>
+        <form onSubmit={handleSubmitReview} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">Rating</label>
+            <select value={revRating} onChange={(e) => setRevRating(Number(e.target.value))} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+              <option value={5}>5 — Excellent</option>
+              <option value={4}>4 — Good</option>
+              <option value={3}>3 — Fair</option>
+              <option value={2}>2 — Below Average</option>
+              <option value={1}>1 — Poor</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">Headline</label>
+            <input required minLength={3} value={revTitle} onChange={(e) => setRevTitle(e.target.value)} placeholder="e.g. Clear technical interview process" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">Pros</label>
+            <textarea rows={2} value={revPros} onChange={(e) => setRevPros(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">Cons</label>
+            <textarea rows={2} value={revCons} onChange={(e) => setRevCons(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setReviewOpen(false)} className="px-4 py-2 text-sm border border-slate-200 rounded-lg">Cancel</button>
+            <button type="submit" className="px-5 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-blue-800">Save Review</button>
           </div>
         </form>
       </Modal>

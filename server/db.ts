@@ -3,14 +3,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   ApplicationStatus,
-  AuditLog,
   EmploymentType,
-  JobConnectDatabase,
   JobStatus,
-  Notification,
   UserRole,
   VerificationStatus,
   WorkMode,
+} from '../src/types/models.ts';
+import type {
+  AuditLog,
+  JobConnectDatabase,
+  Notification,
 } from '../src/types/models.ts';
 import { hashPassword } from './security.ts';
 
@@ -1094,6 +1096,18 @@ export function createSeedDatabase(): JobConnectDatabase {
         appliedAt: daysAgo(4),
         updatedAt: daysAgo(1),
       },
+      {
+        id: 'app_10',
+        jobId: 'job_1',
+        applicantId: 'usr_cand_3',
+        assignedRecruiterId: 'usr_recruiter',
+        coverLetter: 'Platform engineer transitioning toward full-stack architecture with strong Python, SQL, and AWS reliability experience.',
+        status: ApplicationStatus.ASSESSMENT,
+        score: 84,
+        recruiterNotes: 'Assigned timed Python/Django & SQL technical assessment.',
+        appliedAt: daysAgo(6),
+        updatedAt: daysAgo(1),
+      },
     ],
     statusHistory: [
       { id: 'hst_1', applicationId: 'app_1', fromStatus: null, toStatus: ApplicationStatus.APPLIED, changedByUserId: 'usr_seeker', note: 'Application submitted with primary resume.', createdAt: daysAgo(9) },
@@ -1621,37 +1635,190 @@ export function createSeedDatabase(): JobConnectDatabase {
       {
         id: 'faq_1',
         category: 'Job Seekers',
-        question: 'How does JobConnect prevent duplicate applications?',
+        question: 'How does HireSmart AI prevent duplicate applications?',
         answer: 'Our database enforces a composite uniqueness check on (job_id, applicant_id). If you already applied for a position, the interface shows your current pipeline stage instead of letting you apply twice.',
       },
       {
         id: 'faq_2',
         category: 'Employers',
-        question: 'How do companies become verified on JobConnect?',
-        answer: 'Company Admins submit registration numbers and incorporation records inside Company Settings. Super Admins review and approve submissions before the Verified Employer status appears publicly.',
+        question: 'How do companies become verified on HireSmart AI?',
+        answer: 'Company accounts submit registration numbers and incorporation records inside Company Settings. Super Admins review and approve submissions before the Verified Employer status appears publicly.',
       },
       {
         id: 'faq_3',
         category: 'AI Features',
         question: 'How are the AI resume and matching insights generated?',
-        answer: 'All AI tools run securely on the JobConnect server via Google Gemini, returning structured explanations including strengths, missing skills, and actionable edits.',
+        answer: 'All AI tools run securely on the HireSmart AI server via Google Gemini when configured, returning structured explanations including strengths, missing skills, and actionable edits. When Gemini is unavailable, outputs are explicitly labeled as a rule-based fallback.',
       },
       {
         id: 'faq_4',
         category: 'Architecture',
         question: 'Does this live app run on a real backend?',
-        answer: 'Yes. This environment runs a live Node/Express REST API with scrypt password hashing, JWT role-based access control, persistent JSON relational storage, and server-side Gemini AI routes—engineered to match a Django REST Framework + MySQL schema contract documented in the Architecture tab.',
+        answer: 'Yes. This hosted preview runs a live Node/Express REST API adapter with scrypt password hashing, JWT role-based access control, persistent JSON relational storage, and server-side Gemini AI routes—paired with the complete Python / Django / DRF / MySQL codebase inside /django_backend/.',
       },
     ],
+    companyReviews: [
+      {
+        id: 'rev_1',
+        companyId: 'cmp_northstar',
+        authorId: 'usr_seeker',
+        authorName: 'Daniel Park',
+        rating: 5,
+        title: 'Transparent engineering loop & thoughtful feedback',
+        pros: 'Clear architecture rubric, responsive recruiter communication, modern stack.',
+        cons: 'Technical panel ran slightly over the scheduled 45 minutes.',
+        createdAt: daysAgo(14),
+      },
+      {
+        id: 'rev_2',
+        companyId: 'cmp_northstar',
+        authorId: 'usr_cand_4',
+        authorName: 'Sofia Garcia',
+        rating: 4,
+        title: 'Collaborative product and design culture',
+        pros: 'High design maturity, realistic Figma + React handoff discussions.',
+        cons: 'Hybrid schedule expectations vary slightly by squad.',
+        createdAt: daysAgo(9),
+      },
+      {
+        id: 'rev_3',
+        companyId: 'cmp_cobalt',
+        authorId: 'usr_cand_2',
+        authorName: 'Maya Lin',
+        rating: 5,
+        title: 'Strong data science rigor in FinTech',
+        pros: 'Real-time ML infrastructure and direct leadership exposure.',
+        cons: 'Fast-paced quarterly compliance audits.',
+        createdAt: daysAgo(6),
+      },
+    ],
+    jobAlerts: [
+      {
+        id: 'alt_1',
+        userId: 'usr_seeker',
+        keyword: 'Django React',
+        location: 'San Francisco',
+        workMode: 'HYBRID',
+        isActive: true,
+        createdAt: daysAgo(8),
+      },
+      {
+        id: 'alt_2',
+        userId: 'usr_seeker',
+        keyword: 'Python Backend',
+        location: 'Remote',
+        workMode: 'REMOTE',
+        isActive: true,
+        createdAt: daysAgo(3),
+      },
+    ],
+    subscriptions: [
+      {
+        id: 'sub_1',
+        companyId: 'cmp_northstar',
+        plan: 'Enterprise',
+        monthlyAmountUsd: 1490,
+        status: 'Active',
+        renewalDate: daysFromNow(22),
+        createdAt: daysAgo(150),
+      },
+      {
+        id: 'sub_2',
+        companyId: 'cmp_cobalt',
+        plan: 'Growth',
+        monthlyAmountUsd: 590,
+        status: 'Active',
+        renewalDate: daysFromNow(14),
+        createdAt: daysAgo(120),
+      },
+      {
+        id: 'sub_3',
+        companyId: 'cmp_meridian',
+        plan: 'Enterprise',
+        monthlyAmountUsd: 1490,
+        status: 'Active',
+        renewalDate: daysFromNow(28),
+        createdAt: daysAgo(105),
+      },
+      {
+        id: 'sub_4',
+        companyId: 'cmp_helion',
+        plan: 'Growth',
+        monthlyAmountUsd: 590,
+        status: 'Trial',
+        renewalDate: daysFromNow(9),
+        createdAt: daysAgo(21),
+      },
+      {
+        id: 'sub_5',
+        companyId: 'cmp_verdant',
+        plan: 'Starter',
+        monthlyAmountUsd: 199,
+        status: 'Active',
+        renewalDate: daysFromNow(18),
+        createdAt: daysAgo(35),
+      },
+      {
+        id: 'sub_6',
+        companyId: 'cmp_harbor',
+        plan: 'Starter',
+        monthlyAmountUsd: 199,
+        status: 'Past Due',
+        renewalDate: daysAgo(2),
+        createdAt: daysAgo(45),
+      },
+    ],
+    announcements: [
+      {
+        id: 'ann_1',
+        title: 'HireSmart AI Platform Upgrade',
+        body: 'New explainable candidate ranking, side-by-side comparison, randomized assessments, and job alerts are now live.',
+        audience: 'ALL',
+        isActive: true,
+        createdByEmail: 'admin@jobconnect.io',
+        createdAt: daysAgo(2),
+      },
+      {
+        id: 'ann_2',
+        title: 'Employer Verification Reminder',
+        body: 'Companies awaiting verification can track review status under Company Settings.',
+        audience: 'EMPLOYERS',
+        isActive: true,
+        createdByEmail: 'admin@jobconnect.io',
+        createdAt: daysAgo(5),
+      },
+    ],
+    industries: [
+      { id: 'ind_1', name: 'Enterprise Cloud & SaaS' },
+      { id: 'ind_2', name: 'FinTech & Payments' },
+      { id: 'ind_3', name: 'Healthcare Technology' },
+      { id: 'ind_4', name: 'Climate & Clean Energy' },
+      { id: 'ind_5', name: 'Industrial Automation' },
+      { id: 'ind_6', name: 'Supply Chain & Maritime' },
+    ],
+    masterSkills: [
+      { id: 'msk_1', name: 'Python', category: 'Languages' },
+      { id: 'msk_2', name: 'Django REST Framework', category: 'Backend' },
+      { id: 'msk_3', name: 'MySQL', category: 'Databases' },
+      { id: 'msk_4', name: 'React', category: 'Frontend' },
+      { id: 'msk_5', name: 'TypeScript', category: 'Languages' },
+      { id: 'msk_6', name: 'Docker', category: 'DevOps' },
+      { id: 'msk_7', name: 'Kubernetes', category: 'DevOps' },
+      { id: 'msk_8', name: 'AWS', category: 'Cloud' },
+      { id: 'msk_9', name: 'Machine Learning', category: 'AI & Data' },
+      { id: 'msk_10', name: 'Figma', category: 'Design' },
+    ],
+    videoProgress: [],
+    videoOverrides: [],
     settings: {
-      platformName: 'JobConnect',
-      supportEmail: 'support@jobconnect.io',
+      platformName: 'HireSmart AI',
+      supportEmail: 'support@hiresmartai.io',
       requireJobModeration: true,
       allowPublicRegistration: true,
       maxApplicationsPerDay: 15,
       defaultCurrency: 'USD',
       maintenanceNotice: '',
-      updatedAt: daysAgo(10),
+      updatedAt: daysAgo(2),
     },
   };
 }
@@ -1670,7 +1837,27 @@ export function getDb(): JobConnectDatabase {
   if (fs.existsSync(DB_FILE)) {
     try {
       const raw = fs.readFileSync(DB_FILE, 'utf8');
-      dbCache = JSON.parse(raw) as JobConnectDatabase;
+      const loaded = JSON.parse(raw) as Partial<JobConnectDatabase>;
+      const seed = createSeedDatabase();
+      let migrated = false;
+      const backfillKeys: Array<keyof JobConnectDatabase> = [
+        'companyReviews',
+        'jobAlerts',
+        'subscriptions',
+        'announcements',
+        'industries',
+        'masterSkills',
+        'videoProgress',
+        'videoOverrides',
+      ];
+      for (const key of backfillKeys) {
+        if (!Array.isArray(loaded[key])) {
+          (loaded as Record<string, unknown>)[key] = seed[key];
+          migrated = true;
+        }
+      }
+      dbCache = loaded as JobConnectDatabase;
+      if (migrated) saveDb(dbCache);
       return dbCache;
     } catch {
       // Corrupt file fallback: regenerate clean seed

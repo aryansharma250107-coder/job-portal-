@@ -3,6 +3,7 @@ import { Calendar, CheckSquare, ExternalLink, Video } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import { Company, CustomUser, Interview, InterviewFeedback, Job, UserRole } from '../../types/models';
 import { EmptyState, formatDateTime, Modal, SectionHeader, StatusIndicator } from '../ui/Primitives';
+import { FeatureVideoBanner } from '../academy/FeatureVideoBanner';
 
 interface EnrichedInterview extends Interview {
   job: Job | null;
@@ -99,6 +100,7 @@ export function InterviewsView({
         title="Interview Schedule & Evaluations"
         description="Track upcoming rounds, meeting links, rescheduling, and structured interviewer scorecards."
       />
+      <FeatureVideoBanner videoId="rec-interviews" user={user} />
 
       {loading ? (
         <div className="h-48 bg-white border border-slate-200 rounded-xl animate-pulse" />

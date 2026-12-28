@@ -1,49 +1,56 @@
-export enum UserRole {
-  SUPER_ADMIN = 'SUPER_ADMIN',
-  COMPANY_ADMIN = 'COMPANY_ADMIN',
-  HR_MANAGER = 'HR_MANAGER',
-  RECRUITER = 'RECRUITER',
-  JOB_SEEKER = 'JOB_SEEKER',
-  CAREER_CONSULTANT = 'CAREER_CONSULTANT',
-}
+export const UserRole = {
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  COMPANY_ADMIN: 'COMPANY_ADMIN',
+  HR_MANAGER: 'HR_MANAGER',
+  RECRUITER: 'RECRUITER',
+  JOB_SEEKER: 'JOB_SEEKER',
+  CAREER_CONSULTANT: 'CAREER_CONSULTANT',
+} as const;
+export type UserRole = (typeof UserRole)[keyof typeof UserRole];
 
-export enum ApplicationStatus {
-  APPLIED = 'APPLIED',
-  UNDER_REVIEW = 'UNDER_REVIEW',
-  SHORTLISTED = 'SHORTLISTED',
-  INTERVIEW_SCHEDULED = 'INTERVIEW_SCHEDULED',
-  SELECTED = 'SELECTED',
-  REJECTED = 'REJECTED',
-  WITHDRAWN = 'WITHDRAWN',
-}
+export const ApplicationStatus = {
+  APPLIED: 'APPLIED',
+  UNDER_REVIEW: 'UNDER_REVIEW',
+  SHORTLISTED: 'SHORTLISTED',
+  ASSESSMENT: 'ASSESSMENT',
+  INTERVIEW_SCHEDULED: 'INTERVIEW_SCHEDULED',
+  SELECTED: 'SELECTED',
+  REJECTED: 'REJECTED',
+  WITHDRAWN: 'WITHDRAWN',
+} as const;
+export type ApplicationStatus = (typeof ApplicationStatus)[keyof typeof ApplicationStatus];
 
-export enum JobStatus {
-  DRAFT = 'DRAFT',
-  PUBLISHED = 'PUBLISHED',
-  PENDING_REVIEW = 'PENDING_REVIEW',
-  PAUSED = 'PAUSED',
-  CLOSED = 'CLOSED',
-  REJECTED = 'REJECTED',
-}
+export const JobStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  PAUSED: 'PAUSED',
+  CLOSED: 'CLOSED',
+  REJECTED: 'REJECTED',
+} as const;
+export type JobStatus = (typeof JobStatus)[keyof typeof JobStatus];
 
-export enum WorkMode {
-  REMOTE = 'REMOTE',
-  HYBRID = 'HYBRID',
-  ONSITE = 'ONSITE',
-}
+export const WorkMode = {
+  REMOTE: 'REMOTE',
+  HYBRID: 'HYBRID',
+  ONSITE: 'ONSITE',
+} as const;
+export type WorkMode = (typeof WorkMode)[keyof typeof WorkMode];
 
-export enum EmploymentType {
-  FULL_TIME = 'FULL_TIME',
-  PART_TIME = 'PART_TIME',
-  CONTRACT = 'CONTRACT',
-  INTERNSHIP = 'INTERNSHIP',
-}
+export const EmploymentType = {
+  FULL_TIME: 'FULL_TIME',
+  PART_TIME: 'PART_TIME',
+  CONTRACT: 'CONTRACT',
+  INTERNSHIP: 'INTERNSHIP',
+} as const;
+export type EmploymentType = (typeof EmploymentType)[keyof typeof EmploymentType];
 
-export enum VerificationStatus {
-  PENDING = 'PENDING',
-  VERIFIED = 'VERIFIED',
-  REJECTED = 'REJECTED',
-}
+export const VerificationStatus = {
+  PENDING: 'PENDING',
+  VERIFIED: 'VERIFIED',
+  REJECTED: 'REJECTED',
+} as const;
+export type VerificationStatus = (typeof VerificationStatus)[keyof typeof VerificationStatus];
 
 export interface CustomUser {
   id: string;
@@ -300,6 +307,7 @@ export interface AssessmentQuestion {
   correctIndex: number;
   explanation: string;
   points: number;
+  difficulty?: 'Entry' | 'Intermediate' | 'Senior';
 }
 
 export interface Assessment {
@@ -310,6 +318,7 @@ export interface Assessment {
   durationMinutes: number;
   passingScore: number;
   difficulty: 'Entry' | 'Intermediate' | 'Senior';
+  randomizeQuestions?: boolean;
   createdByUserId: string;
   createdAt: string;
 }
@@ -433,6 +442,79 @@ export interface PlatformSettings {
   updatedAt: string;
 }
 
+export interface CompanyReview {
+  id: string;
+  companyId: string;
+  authorId: string;
+  authorName: string;
+  rating: number;
+  title: string;
+  pros: string;
+  cons: string;
+  createdAt: string;
+}
+
+export interface JobAlert {
+  id: string;
+  userId: string;
+  keyword: string;
+  location: string;
+  workMode: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface Subscription {
+  id: string;
+  companyId: string;
+  plan: 'Starter' | 'Growth' | 'Enterprise';
+  monthlyAmountUsd: number;
+  status: 'Active' | 'Trial' | 'Past Due';
+  renewalDate: string;
+  createdAt: string;
+}
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  audience: 'ALL' | 'JOB_SEEKER' | 'EMPLOYERS';
+  isActive: boolean;
+  createdByEmail: string;
+  createdAt: string;
+}
+
+export interface IndustryItem {
+  id: string;
+  name: string;
+}
+
+export interface MasterSkill {
+  id: string;
+  name: string;
+  category: string;
+}
+
+export interface VideoProgress {
+  id: string;
+  userId: string;
+  videoId: string;
+  watchedSeconds: number;
+  durationSeconds: number;
+  percentComplete: number;
+  completed: boolean;
+  lastWatchedAt: string;
+}
+
+export interface VideoOverride {
+  videoId: string;
+  videoUrl: string;
+  provider: 'mp4' | 'webm' | 'youtube' | 'vimeo';
+  label?: string;
+  updatedByEmail: string;
+  updatedAt: string;
+}
+
 export interface JobConnectDatabase {
   users: UserRecord[];
   profiles: UserProfile[];
@@ -462,12 +544,20 @@ export interface JobConnectDatabase {
   complaints: Complaint[];
   auditLogs: AuditLog[];
   faqs: FAQItem[];
+  companyReviews: CompanyReview[];
+  jobAlerts: JobAlert[];
+  subscriptions: Subscription[];
+  announcements: Announcement[];
+  industries: IndustryItem[];
+  masterSkills: MasterSkill[];
+  videoProgress: VideoProgress[];
+  videoOverrides: VideoOverride[];
   settings: PlatformSettings;
 }
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   [UserRole.SUPER_ADMIN]: 'Super Admin',
-  [UserRole.COMPANY_ADMIN]: 'Company Admin',
+  [UserRole.COMPANY_ADMIN]: 'Company',
   [UserRole.HR_MANAGER]: 'HR Manager',
   [UserRole.RECRUITER]: 'Recruiter',
   [UserRole.JOB_SEEKER]: 'Job Seeker',
@@ -478,7 +568,8 @@ export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
   [ApplicationStatus.APPLIED]: 'Applied',
   [ApplicationStatus.UNDER_REVIEW]: 'Under Review',
   [ApplicationStatus.SHORTLISTED]: 'Shortlisted',
-  [ApplicationStatus.INTERVIEW_SCHEDULED]: 'Interview Scheduled',
+  [ApplicationStatus.ASSESSMENT]: 'Assessment',
+  [ApplicationStatus.INTERVIEW_SCHEDULED]: 'Interview',
   [ApplicationStatus.SELECTED]: 'Selected',
   [ApplicationStatus.REJECTED]: 'Rejected',
   [ApplicationStatus.WITHDRAWN]: 'Withdrawn',
@@ -488,6 +579,7 @@ export const PIPELINE_STAGES: ApplicationStatus[] = [
   ApplicationStatus.APPLIED,
   ApplicationStatus.UNDER_REVIEW,
   ApplicationStatus.SHORTLISTED,
+  ApplicationStatus.ASSESSMENT,
   ApplicationStatus.INTERVIEW_SCHEDULED,
   ApplicationStatus.SELECTED,
   ApplicationStatus.REJECTED,

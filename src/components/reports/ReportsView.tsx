@@ -8,6 +8,8 @@ import {
   StageDoughnutChart,
 } from '../charts/AnalyticsCharts';
 import { SectionHeader, StatTile } from '../ui/Primitives';
+import { CustomUser } from '../../types/models';
+import { FeatureVideoBanner } from '../academy/FeatureVideoBanner';
 
 interface AnalyticsData {
   scope: 'platform' | 'company';
@@ -39,8 +41,10 @@ interface AnalyticsData {
 }
 
 export function ReportsView({
+  user = null,
   onToast,
 }: {
+  user?: CustomUser | null;
   onToast: (type: 'success' | 'error' | 'info', msg: string) => void;
 }) {
   const [data, setData] = useState<AnalyticsData | null>(null);
@@ -60,7 +64,7 @@ export function ReportsView({
 
   const handleCsvExport = async () => {
     try {
-      await downloadAuthenticatedCsv('/api/analytics/export-csv', 'jobconnect-recruitment-report.csv');
+      await downloadAuthenticatedCsv('/api/analytics/export-csv', 'smarthire-recruitment-report.csv');
       onToast('success', 'CSV report downloaded.');
     } catch (err) {
       onToast('error', (err as Error).message);
@@ -89,41 +93,44 @@ export function ReportsView({
               </button>
               <button
                 onClick={() => window.print()}
-                className="px-3.5 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-blue-800 inline-flex items-center gap-1.5"
+                className="px-3.5 py-2 text-xs font-semibold text-white sh-btn-gradient rounded-lg inline-flex items-center gap-1.5"
               >
                 <Printer className="w-3.5 h-3.5" /> Print / PDF Report
               </button>
             </div>
           }
         />
+        <div className="mt-4">
+          <FeatureVideoBanner videoId="rec-analytics" user={user} />
+        </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatTile label="Active Vacancies" value={data.kpis.activeVacancies} />
-        <StatTile label="Total Applications" value={data.kpis.totalApplications} />
-        <StatTile label="Hiring Success Rate" value={`${data.kpis.hiringSuccessRate}%`} sublabel="Selected / Total applications" />
-        <StatTile label="Interviews Scheduled" value={data.kpis.interviewsScheduled} sublabel={`${data.kpis.assessmentsCompleted} assessments completed`} />
+        <StatTile label="Active Vacancies" value={data.kpis.activeVacancies} accent="blue" />
+        <StatTile label="Total Applications" value={data.kpis.totalApplications} accent="indigo" />
+        <StatTile label="Hiring Success Rate" value={`${data.kpis.hiringSuccessRate}%`} sublabel="Selected / Total applications" accent="emerald" />
+        <StatTile label="Interviews Scheduled" value={data.kpis.interviewsScheduled} sublabel={`${data.kpis.assessmentsCompleted} assessments completed`} accent="cyan" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white border border-slate-200 rounded-xl p-6">
-          <h3 className="text-sm font-semibold text-slate-900 font-display mb-4">Monthly Applications &amp; Registrations</h3>
+        <div className="bg-white dark:bg-[#111C38] border border-slate-200 dark:border-[#203159] rounded-2xl p-6">
+          <h3 className="text-sm font-bold text-[#101B3D] dark:text-white font-display mb-4">Monthly Applications &amp; Registrations</h3>
           <MonthlyTrendsChart
             labels={data.trends.labels}
             applications={data.trends.monthlyApplications}
             registrations={data.trends.monthlyRegistrations}
           />
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-6">
-          <h3 className="text-sm font-semibold text-slate-900 font-display mb-4">Recruitment Pipeline Stages</h3>
+        <div className="bg-white dark:bg-[#111C38] border border-slate-200 dark:border-[#203159] rounded-2xl p-6">
+          <h3 className="text-sm font-bold text-[#101B3D] dark:text-white font-display mb-4">Recruitment Pipeline Stages</h3>
           <PipelineStagesChart stageCounts={data.stageCounts} />
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-6">
-          <h3 className="text-sm font-semibold text-slate-900 font-display mb-4">Job Category Demand</h3>
+        <div className="bg-white dark:bg-[#111C38] border border-slate-200 dark:border-[#203159] rounded-2xl p-6">
+          <h3 className="text-sm font-bold text-[#101B3D] dark:text-white font-display mb-4">Job Category Demand</h3>
           <CategoryBreakdownChart items={data.categoryBreakdown} />
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-6">
-          <h3 className="text-sm font-semibold text-slate-900 font-display mb-4">Pipeline Distribution</h3>
+        <div className="bg-white dark:bg-[#111C38] border border-slate-200 dark:border-[#203159] rounded-2xl p-6">
+          <h3 className="text-sm font-bold text-[#101B3D] dark:text-white font-display mb-4">Pipeline Distribution</h3>
           <StageDoughnutChart stageCounts={data.stageCounts} />
         </div>
       </div>

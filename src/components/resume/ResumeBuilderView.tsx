@@ -3,12 +3,14 @@ import { Plus, Printer, Save, Sparkles, Trash2 } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import {
   Certification,
+  CustomUser,
   Education,
   Experience,
   ProjectItem,
   Resume,
 } from '../../types/models';
 import { SectionHeader } from '../ui/Primitives';
+import { FeatureVideoBanner } from '../academy/FeatureVideoBanner';
 
 interface ProfileBundle {
   educations: Education[];
@@ -18,9 +20,11 @@ interface ProfileBundle {
 }
 
 export function ResumeBuilderView({
+  user = null,
   onToast,
   onAnalyzeWithAi,
 }: {
+  user?: CustomUser | null;
   onToast: (type: 'success' | 'error' | 'info', msg: string) => void;
   onAnalyzeWithAi: (resumeText: string, targetRole: string) => void;
 }) {
@@ -33,6 +37,8 @@ export function ResumeBuilderView({
   });
   const [activeId, setActiveId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [improvingSummary, setImprovingSummary] = useState(false);
+  const [summaryNotice, setSummaryNotice] = useState('');
 
   // Active editor fields
   const [title, setTitle] = useState('My Resume — 2026');
@@ -164,6 +170,37 @@ export function ResumeBuilderView({
     return `${fullName}\n${location} | ${email} | ${phone}\n\nSummary:\n${summary}\n\nSkills:\n${skillsText}\n\nExperience:\n${exp}\n\nEducation:\n${edu}`;
   };
 
+  const handleImproveSummary = async () => {
+    setImprovingSummary(true);
+    setSummaryNotice('');
+    try {
+      const res = await apiRequest<{
+        source: 'gemini_ai' | 'rule_based_fallback';
+        isAiGenerated: boolean;
+        notice?: string;
+        result: { improvedSummary: string; tips: string[] };
+      }>('/api/ai/improve-summary', {
+        method: 'POST',
+        body: JSON.stringify({
+          currentSummary: summary,
+          targetRole: title || 'Software Engineer',
+          skills: skillsText.split(',').map((s) => s.trim()).filter(Boolean),
+        }),
+      });
+      setSummary(res.result.improvedSummary);
+      setSummaryNotice(
+        res.isAiGenerated
+          ? 'Improved with Gemini AI.'
+          : 'Rule-based fallback (not AI-generated) — review and customize before saving.'
+      );
+      onToast(res.isAiGenerated ? 'success' : 'info', res.isAiGenerated ? 'Summary refined with AI.' : 'Rule-based summary template applied.');
+    } catch (err) {
+      onToast('error', (err as Error).message);
+    } finally {
+      setImprovingSummary(false);
+    }
+  };
+
   const skills = skillsText.split(',').map((s) => s.trim()).filter(Boolean);
 
   return (
@@ -196,6 +233,9 @@ export function ResumeBuilderView({
             </div>
           }
         />
+        <div className="mt-4">
+          <FeatureVideoBanner videoId="cand-resume" user={user} />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
@@ -271,8 +311,19 @@ export function ResumeBuilderView({
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Executive Summary</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-medium text-slate-700">Executive Summary</label>
+                <button
+                  type="button"
+                  disabled={improvingSummary}
+                  onClick={handleImproveSummary}
+                  className="text-[11px] font-medium text-blue-800 hover:underline inline-flex items-center gap-1 disabled:opacity-50"
+                >
+                  <Sparkles className="w-3 h-3" /> {improvingSummary ? 'Improving...' : 'Improve Summary'}
+                </button>
+              </div>
               <textarea rows={4} value={summary} onChange={(e) => setSummary(e.target.value)} className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg leading-relaxed" />
+              {summaryNotice && <p className="text-[11px] text-amber-800 mt-1">{summaryNotice}</p>}
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">Skills (comma-separated)</label>

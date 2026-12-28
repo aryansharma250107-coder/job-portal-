@@ -1,111 +1,131 @@
+import { useEffect, useState } from 'react';
+import { Check, Copy, Download, FileCode } from 'lucide-react';
+import { apiRequest } from '../../lib/api';
 import { SectionHeader } from '../ui/Primitives';
 
-const MODEL_INVENTORY = [
-  ['CustomUser', 'email (UNIQUE), role (ENUM), company_id (FK), is_active, is_email_verified', 'idx_user_role_email'],
-  ['UserProfile', 'user_id (1:1 FK), headline, bio, linkedin_url, portfolio_url, preferences JSON', 'PK(id), UNIQUE(user_id)'],
-  ['Company', 'slug (UNIQUE), industry, size, verification_status, brand_color', 'idx_company_verified'],
-  ['CompanyEmployee', 'company_id (FK), user_id (FK), department, job_title, role', 'UNIQUE(company_id, user_id)'],
-  ['Education', 'user_id (FK), institution, degree, field_of_study, start_year, end_year', 'idx_edu_user'],
-  ['Experience', 'user_id (FK), company, title, start_date, end_date, is_current', 'idx_exp_user'],
-  ['Skill', 'user_id (FK), name, proficiency, years', 'idx_skill_user_name'],
-  ['Certification', 'user_id (FK), name, issuer, issue_year, credential_id', 'idx_cert_user'],
-  ['Resume', 'user_id (FK), template, summary, skills JSON, is_primary', 'idx_resume_user'],
-  ['JobCategory', 'name, slug (UNIQUE), description', 'UNIQUE(slug)'],
-  ['Job', 'company_id (FK), category_id (FK), work_mode, salary_min/max, status, deadline', 'idx_job_status_cat'],
-  ['SavedJob', 'user_id (FK), job_id (FK)', 'UNIQUE(user_id, job_id)'],
-  ['JobApplication', 'job_id (FK), applicant_id (FK), resume_id (FK), status, score', 'UNIQUE(job_id, applicant_id)'],
-  ['ApplicationStatusHistory', 'application_id (FK), from_status, to_status, changed_by_user_id (FK)', 'idx_hist_app'],
-  ['Interview', 'application_id (FK), company_id (FK), round, scheduled_at, status', 'idx_int_company_time'],
-  ['InterviewFeedback', 'interview_id (FK), technical/comm/prob scores, recommendation', 'UNIQUE(interview_id, interviewer_id)'],
-  ['Assessment', 'title, category, duration_minutes, passing_score, difficulty', 'idx_asm_category'],
-  ['AssessmentQuestion', 'assessment_id (FK), prompt, options JSON, correct_index, points', 'idx_q_asm'],
-  ['AssessmentResult', 'assessment_id (FK), user_id (FK), score_percent, passed, answers JSON', 'idx_res_user_asm'],
-  ['Notification', 'user_id (FK), title, category, is_read, link_view', 'idx_ntf_user_unread'],
-  ['Message', 'sender_id (FK), recipient_id (FK), subject, body, is_read', 'idx_msg_threads'],
-  ['CareerArticle', 'title, category, summary, content, author_name, read_minutes', 'idx_art_category'],
-  ['ConsultantAppointment', 'consultant_id (FK), candidate_id (FK), scheduled_at, career_plan', 'idx_apt_consultant'],
-  ['CompanyVerification', 'company_id (FK), registration_number, status, reviewed_by (FK)', 'idx_ver_status'],
-  ['Complaint', 'reporter_id (FK), target_type, target_id, severity, status', 'idx_cmp_status'],
-  ['AuditLog', 'actor_user_id (FK), action, entity_type, entity_id, created_at', 'idx_audit_time'],
-];
+interface DjangoFile {
+  path: string;
+  content: string;
+}
 
 const API_CONTRACT = [
-  ['POST', '/api/auth/register/', 'Public', 'Register Job Seeker, Company Admin, or Consultant'],
-  ['POST', '/api/auth/login/', 'Public', 'Verify scrypt password and issue JWT Bearer token'],
+  ['POST', '/api/auth/register/', 'Public', 'Register Job Seeker, Company, or HR Manager'],
+  ['POST', '/api/auth/login/', 'Public', 'Verify password hash and issue JWT Bearer token'],
   ['GET / PUT', '/api/profile/me/', 'Authenticated', 'Read/update user profile, links, privacy, and completion %'],
   ['GET', '/api/jobs/', 'Public / Staff', 'Paginated search with keyword, salary, mode, category filters'],
   ['POST / PUT / DELETE', '/api/jobs/:id/', 'Company / HR / Admin', 'Full vacancy lifecycle CRUD with moderation rule'],
+  ['GET / POST / DELETE', '/api/job-alerts/', 'Authenticated', 'Personalized job alerts management'],
+  ['GET / POST', '/api/companies/:id/reviews/', 'Public / Authenticated', 'Company reviews and 1–5 star ratings'],
   ['POST', '/api/applications/', 'Job Seeker', 'Submit application with composite duplicate guard'],
-  ['PATCH', '/api/applications/:id/stage/', 'Recruiter / HR / Admin', 'Move ATS stage, update rubric score, notes, and history'],
-  ['POST', '/api/interviews/', 'Recruiter / HR / Admin', 'Schedule interview round and notify candidate'],
-  ['POST', '/api/interviews/:id/feedback/', 'Staff', 'Save structured evaluation scorecard'],
-  ['GET / POST', '/api/assessments/:id/submit/', 'Authenticated', 'Serve safe questions and auto-grade server-side'],
-  ['GET / POST / PUT', '/api/resumes/', 'Authenticated', 'Multi-version printable Resume Builder storage'],
-  ['POST', '/api/ai/*', 'Authenticated', 'Server-side Gemini Interactions API (gemini-helium)'],
-  ['GET', '/api/analytics/summary/', 'Staff / Admin', 'Chart.js KPI, trend, category, and funnel payloads'],
-  ['GET', '/api/analytics/export-csv/', 'HR / Company / Admin', 'Formula-safe RFC-4180 CSV download'],
-  ['GET / PATCH', '/api/admin/*', 'Super Admin', 'User suspension, verification approvals, moderation, audit logs'],
+  ['PATCH', '/api/applications/:id/stage/', 'Recruiter / HR / Admin', '7-stage ATS transition, rubric score, and history'],
+  ['GET / POST', '/api/assessments/', 'Auth / Staff', 'Randomized assessments + HR question bank authoring'],
+  ['POST', '/api/ai/rank-candidates/', 'Company / HR / Admin', 'Explainable 60/20/20 candidate ranking (never auto-rejects)'],
+  ['POST', '/api/ai/improve-summary/', 'Authenticated', 'AI resume summary improver with explicit fallback notice'],
+  ['GET / POST / DELETE', '/api/admin/taxonomy/', 'Super Admin', 'Categories, industries, and master skills CRUD'],
+  ['GET / POST / PATCH', '/api/admin/announcements/', 'Public / Super Admin', 'Audience-scoped platform announcements'],
+  ['GET', '/api/admin/subscriptions/', 'Super Admin', 'Subscription tiers, MRR, ARR, and billing status'],
 ];
 
-const DJANGO_MODELS_SNIPPET = `class JobApplication(models.Model):
-    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="applications")
-    applicant = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name="applications")
-    resume = models.ForeignKey(Resume, null=True, blank=True, on_delete=models.SET_NULL)
-    status = models.CharField(max_length=32, choices=ApplicationStatus.choices, db_index=True)
-    score = models.PositiveSmallIntegerField(default=0)
-    recruiter_notes = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        db_table = "jc_job_applications"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["job", "applicant"],
-                name="uniq_job_applicant_application",
-            )
-        ]
-        indexes = [models.Index(fields=["job", "status", "-created_at"])]`;
-
 export function ArchitectureBlueprintView() {
+  const [files, setFiles] = useState<DjangoFile[]>([]);
+  const [activePath, setActivePath] = useState('core/models.py');
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    apiRequest<{ files: DjangoFile[] }>('/api/architecture/django-files')
+      .then((res) => {
+        setFiles(res.files);
+        if (res.files.length && !res.files.some((f) => f.path === 'core/models.py')) {
+          setActivePath(res.files[0].path);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const activeFile = files.find((f) => f.path === activePath) || null;
+
+  const handleCopy = async () => {
+    if (!activeFile) return;
+    await navigator.clipboard.writeText(activeFile.content);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handleDownload = () => {
+    if (!activeFile) return;
+    const blob = new Blob([activeFile.content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = activeFile.path.split('/').pop() || 'file.py';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       <SectionHeader
-        title="Backend Architecture & Django / MySQL Blueprint"
-        description="Transparent documentation of the live runtime backend alongside the exact Django REST Framework + MySQL migration contract."
+        title="HireSmart AI Django & MySQL Backend Blueprint"
+        description="Browse, copy, and download the complete Python/Django/DRF/MySQL backend included in /django_backend/."
       />
 
       <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 text-sm text-blue-950 leading-relaxed space-y-2">
         <p className="font-semibold">Honest Runtime Disclosure</p>
         <p className="text-xs leading-relaxed">
-          This hosted preview runs on a real <strong>Node.js / Express REST API</strong> with salted <strong>scrypt</strong> password hashing, <strong>HMAC-SHA256 JWT</strong> role-based access control, persistent JSON relational storage (<code className="font-mono bg-blue-100/80 px-1 rounded">data/jobconnect-db.json</code>), and server-side <strong>Google Gemini API</strong> endpoints. Because Python/Django and MySQL daemons are not available inside this browser-preview runtime, every endpoint and entity strictly mirrors the Django REST Framework + MySQL schema below so your team can swap backends without rewriting frontend contracts.
+          This hosted browser-preview runtime executes Node.js/Vite and cannot run Python/Django or MySQL server daemons directly. To honor your architecture strictly, the complete production-ready <strong>Python + Django + DRF + MySQL 8.0</strong> codebase is generated inside <code className="font-mono bg-blue-100/80 px-1 rounded">/django_backend/</code> and inspectable below. The interactive live preview runs on an API-compatible Express adapter with salted <strong>scrypt</strong> hashing, <strong>JWT RBAC</strong>, persistent storage, and server-side <strong>Gemini AI</strong> (with explicit rule-based fallback notices).
         </p>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto jc-scroll">
-        <div className="px-6 py-4 border-b border-slate-200">
-          <h3 className="text-sm font-semibold text-slate-900 font-display">26 Normalized Relational Models</h3>
+      {/* Interactive Source File Explorer */}
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="lg:col-span-4 xl:col-span-3 border-b lg:border-b-0 lg:border-r border-slate-200 bg-slate-50/70 p-3 space-y-1 max-h-[540px] overflow-y-auto jc-scroll">
+          <p className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+            /django_backend ({files.length} files)
+          </p>
+          {files.map((f) => (
+            <button
+              key={f.path}
+              onClick={() => setActivePath(f.path)}
+              className={`w-full text-left px-2.5 py-2 rounded-lg text-xs font-mono flex items-center gap-2 transition-colors ${
+                activePath === f.path
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-700 hover:bg-slate-200/70'
+              }`}
+            >
+              <FileCode className="w-3.5 h-3.5 shrink-0 opacity-75" />
+              <span className="truncate">{f.path}</span>
+            </button>
+          ))}
         </div>
-        <table className="w-full text-xs text-left min-w-[700px]">
-          <thead className="bg-slate-50 border-b border-slate-200 font-medium text-slate-500">
-            <tr>
-              <th className="px-6 py-2.5">Model / Table</th>
-              <th className="px-4 py-2.5">Key Columns &amp; Foreign Keys</th>
-              <th className="px-6 py-2.5">Indexes &amp; Unique Constraints</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {MODEL_INVENTORY.map(([name, cols, idx]) => (
-              <tr key={name}>
-                <td className="px-6 py-2.5 font-mono font-medium text-slate-900">{name}</td>
-                <td className="px-4 py-2.5 text-slate-600">{cols}</td>
-                <td className="px-6 py-2.5 font-mono text-blue-800">{idx}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="lg:col-span-8 xl:col-span-9 flex flex-col bg-slate-950 text-slate-100">
+          <div className="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between gap-3">
+            <span className="text-xs font-mono text-slate-300 truncate">{activeFile?.path || 'Loading...'}</span>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={handleCopy}
+                disabled={!activeFile}
+                className="px-2.5 py-1 text-xs rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 inline-flex items-center gap-1.5"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+              <button
+                onClick={handleDownload}
+                disabled={!activeFile}
+                className="px-2.5 py-1 text-xs rounded-md bg-blue-700 hover:bg-blue-600 text-white inline-flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Download
+              </button>
+            </div>
+          </div>
+          <pre className="p-4 text-[11px] font-mono leading-relaxed overflow-auto max-h-[490px] jc-scroll">
+            {activeFile?.content || 'Loading Django source files...'}
+          </pre>
+        </div>
       </div>
 
+      {/* API Contract Table */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto jc-scroll">
         <div className="px-6 py-4 border-b border-slate-200">
           <h3 className="text-sm font-semibold text-slate-900 font-display">REST API Contract (DRF-Compatible)</h3>
@@ -130,11 +150,6 @@ export function ArchitectureBlueprintView() {
             ))}
           </tbody>
         </table>
-      </div>
-
-      <div className="bg-slate-900 text-slate-100 rounded-xl p-6 overflow-x-auto">
-        <p className="text-xs font-medium text-slate-400 mb-3">Reference Django Model Snippet (apps/applications/models.py)</p>
-        <pre className="text-xs font-mono leading-relaxed">{DJANGO_MODELS_SNIPPET}</pre>
       </div>
     </div>
   );

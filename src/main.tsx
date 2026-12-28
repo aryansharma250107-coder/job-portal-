@@ -1,5 +1,13 @@
-import {createRoot} from 'react-dom/client';
+import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { LanguageProvider } from './lib/i18n.tsx';
+import { ThemeProvider } from './lib/theme.tsx';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+  <LanguageProvider>
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
+  </LanguageProvider>
+);

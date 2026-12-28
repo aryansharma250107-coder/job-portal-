@@ -1,0 +1,2388 @@
+{
+  "users": [
+    {
+      "id": "usr_admin",
+      "email": "admin@jobconnect.io",
+      "firstName": "Vikram",
+      "lastName": "Mehta",
+      "role": "SUPER_ADMIN",
+      "companyId": null,
+      "isActive": true,
+      "isEmailVerified": true,
+      "isDemoAccount": true,
+      "passwordHash": "d80d15692d7d582a7f92ba6444a1cb88:0a9d664ad38aa60fde4e794d73fb6d7e76be1904a176b2280d2d4f2b62167734404cdbc8624638b5ef6d852a676d44eda1a77c3926040d960bcee122b9205e50",
+      "createdAt": "2026-07-01T08:25:19.428Z",
+      "updatedAt": "2026-12-26T08:25:19.428Z"
+    },
+    {
+      "id": "usr_company_admin",
+      "email": "company@northstar.io",
+      "firstName": "Priya",
+      "lastName": "Nair",
+      "role": "COMPANY_ADMIN",
+      "companyId": "cmp_northstar",
+      "isActive": true,
+      "isEmailVerified": true,
+      "isDemoAccount": true,
+      "avatarUrl": "/src/assets/images/avatar_recruiter_exec_1798216556364.jpg",
+      "passwordHash": "6a37f4e24b29c7f4258c4b7ffefc229c:8899c25b955c8fb6368333649a396804ca6c1cfb86d71fb2627d8b5dd6fdac4fc5690fedd86c0650a33f941a99a7dde7ad0f4517f163d929fc52841e7412d66b",
+      "createdAt": "2026-07-31T08:25:19.489Z",
+      "updatedAt": "2026-12-27T08:25:19.489Z"
+    },
+    {
+      "id": "usr_hr_manager",
+      "email": "hr@northstar.io",
+      "firstName": "Elena",
+      "lastName": "Rostova",
+      "role": "HR_MANAGER",
+      "companyId": "cmp_northstar",
+      "isActive": true,
+      "isEmailVerified": true,
+      "isDemoAccount": true,
+      "passwordHash": "dd850101035447b5c0a565a22eae6f6c:6a6366b8ebc37f8df6539ae401b65631e7550fef4f9f77f5cf4b18ce57d2b4c2971226340a95169399f3b825bd710ab61a085b70b8e59989dada770f611f37ac",
+      "createdAt": "2026-08-15T08:25:19.549Z",
+      "updatedAt": "2026-12-27T08:25:19.549Z"
+    },
+    {
+      "id": "usr_recruiter",
+      "email": "recruiter@northstar.io",
+      "firstName": "Marcus",
+      "lastName": "Bennett",
+      "role": "RECRUITER",
+      "companyId": "cmp_northstar",
+      "isActive": true,
+      "isEmailVerified": true,
+      "isDemoAccount": true,
+      "passwordHash": "47560a9360b6383dea141c121cea9b77:8e939770812ea2155928c12e3f78f4c34a5340fd21f615aa204b66011c7281de18a409b3641b50c7b6f4d633cfa68d9ee4abb7eb48c8811240e26afd0ccc9556",
+      "createdAt": "2026-08-30T08:25:19.603Z",
+      "updatedAt": "2026-12-27T08:25:19.603Z"
+    },
+    {
+      "id": "usr_seeker",
+      "email": "seeker@example.com",
+      "firstName": "Daniel",
+      "lastName": "Park",
+      "role": "JOB_SEEKER",
+      "companyId": null,
+      "isActive": true,
+      "isEmailVerified": true,
+      "isDemoAccount": true,
+      "avatarUrl": "/src/assets/images/avatar_software_eng_1798216557710.jpg",
+      "passwordHash": "ad5e98aaf47ba15adea609b5f04ef1f6:de137ff1a3fc15a310fba604da471b58abb54a9ec000950b27cf8e7313cc2334ab718752619b4e0e46c435ed904a8b5f149957ecebbd18b0a7be6fbc90af8bb9",
+      "createdAt": "2026-09-29T08:25:19.658Z",
+      "updatedAt": "2026-12-27T08:25:19.658Z"
+    },
+    {
+      "id": "usr_consultant",
+      "email": "consultant@jobconnect.io",
+      "firstName": "Ananya",
+      "lastName": "Kapoor",
+      "role": "CAREER_CONSULTANT",
+      "companyId": null,
+      "isActive": true,
+      "isEmailVerified": true,
+      "isDemoAccount": true,
+      "passwordHash": "88489adfbdeaef12fd328af9347ecd36:618368dd8f77b966dd8b5dd3167fbf19792f0002da7f31186a54b3a45257546c2cd79a891e1bb103e2bd42e6b6cf263cd490e8c700993f2f2570b959e29ab7f7",
+      "createdAt": "2026-09-09T08:25:19.711Z",
+      "updatedAt": "2026-12-26T08:25:19.711Z"
+    },
+    {
+      "id": "usr_cand_2",
+      "email": "maya.lin@example.com",
+      "firstName": "Maya",
+      "lastName": "Lin",
+      "role": "JOB_SEEKER",
+      "companyId": null,
+      "isActive": true,
+      "isEmailVerified": true,
+      "passwordHash": "e9ac325b1b776493352379dc77b6660b:b0edda435b5cee59ce868470650d48f86c662ac9059fe9e956cc035cfd1f6813c3ff094a614c1e7dcb9a810ea9c147b1d1d7942dc19d15e507ddb1952e27c769",
+      "createdAt": "2026-10-27T08:25:19.764Z",
+      "updatedAt": "2026-12-25T08:25:19.764Z"
+    },
+    {
+      "id": "usr_cand_3",
+      "email": "arjun.patel@example.com",
+      "firstName": "Arjun",
+      "lastName": "Patel",
+      "role": "JOB_SEEKER",
+      "companyId": null,
+      "isActive": true,
+      "isEmailVerified": true,
+      "passwordHash": "bae229a77cdd3779113012a55b349fae:8a95dc56eced0eea734214267bc7b035eeb6c6ecba4d5da24d304a412a1161e09b34d717c3438534e372c39788c263514ea2f7966d942c86903339b598a91599",
+      "createdAt": "2026-11-13T08:25:19.817Z",
+      "updatedAt": "2026-12-24T08:25:19.817Z"
+    },
+    {
+      "id": "usr_cand_4",
+      "email": "sofia.garcia@example.com",
+      "firstName": "Sofia",
+      "lastName": "Garcia",
+      "role": "JOB_SEEKER",
+      "companyId": null,
+      "isActive": true,
+      "isEmailVerified": true,
+      "passwordHash": "ec21d124254ad08af29e84c95f0ec9fd:9564abe6805731b0cc14ac55c09ac3957908029775af9c054f4d768bf9516d48dd4dfef47572d5ef072afcf19c075c15a7a95d29e8828e4e0d96d19c2dbc8a81",
+      "createdAt": "2026-11-28T08:25:19.871Z",
+      "updatedAt": "2026-12-26T08:25:19.871Z"
+    },
+    {
+      "id": "usr_cand_5",
+      "email": "liam.oconnor@example.com",
+      "firstName": "Liam",
+      "lastName": "O'Connor",
+      "role": "JOB_SEEKER",
+      "companyId": null,
+      "isActive": true,
+      "isEmailVerified": false,
+      "passwordHash": "acedcf42775ccac83fc372a91a02df48:57a936b1ae76a0e561a71ef1b237563f177d6def2b14e40cb7b8537717e69e865e606ef60cbf86ba5348419131b2fe8b658c366c79b611acf65ad5b009448a19",
+      "createdAt": "2026-12-10T08:25:19.924Z",
+      "updatedAt": "2026-12-27T08:25:19.924Z"
+    },
+    {
+      "id": "usr_cmp_cobalt",
+      "email": "talent@cobaltfin.io",
+      "firstName": "Hannah",
+      "lastName": "Kowalski",
+      "role": "COMPANY_ADMIN",
+      "companyId": "cmp_cobalt",
+      "isActive": true,
+      "isEmailVerified": true,
+      "passwordHash": "d0dd19a39a6ad712c04bb7050dffa415:d7264ad4a206c49ad6e97e853caf3c009a5aac3f496f98f12a64b4994251c1f032be57c0ab1577fd1b9a120facc16ddeb6c93e2832339212ed664e7ac405ab09",
+      "createdAt": "2026-09-14T08:25:19.978Z",
+      "updatedAt": "2026-12-23T08:25:19.978Z"
+    },
+    {
+      "id": "usr_cmp_meridian",
+      "email": "people@meridianhealth.io",
+      "firstName": "David",
+      "lastName": "Okonkwo",
+      "role": "COMPANY_ADMIN",
+      "companyId": "cmp_meridian",
+      "isActive": true,
+      "isEmailVerified": true,
+      "passwordHash": "1e351d6a0f9549ce702c3a13b4474d4f:e43b4ca60933818347b5b521b5405d9bae6ded411217de6c1c0bd965d9799f3451767d661605dd4b343e162b61f506613e268fc44e76406298a2018905258b77",
+      "createdAt": "2026-09-21T08:25:20.032Z",
+      "updatedAt": "2026-12-22T08:25:20.032Z"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "prf_seeker",
+      "userId": "usr_seeker",
+      "headline": "Senior Full-Stack Engineer · Python, Django, React & Cloud Systems",
+      "bio": "Product-minded software engineer with 6+ years building high-throughput APIs, distributed PostgreSQL/MySQL data models, and accessible React interfaces for B2B SaaS platforms.",
+      "phone": "+1 (415) 555-0194",
+      "location": "San Francisco, CA",
+      "experienceYears": 6,
+      "expectedSalary": "$165,000 – $190,000",
+      "linkedinUrl": "https://linkedin.com/in/danielpark-dev",
+      "portfolioUrl": "https://danielpark.dev",
+      "githubUrl": "https://github.com/danielpark",
+      "availability": "Available in 2 weeks",
+      "preferredWorkMode": "HYBRID",
+      "notificationPreferences": {
+        "jobAlerts": true,
+        "applicationUpdates": true,
+        "interviewReminders": true,
+        "adminAnnouncements": true,
+        "emailDigest": true
+      },
+      "privacySettings": {
+        "profileVisibleToRecruiters": true,
+        "showSalaryExpectation": false,
+        "allowDirectMessages": true
+      },
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "prf_cand_2",
+      "userId": "usr_cand_2",
+      "headline": "Principal Data Scientist · Forecasting, ML Pipelines & SQL",
+      "bio": "Specializing in applied machine learning, demand forecasting, and production feature stores across fintech and cloud infrastructure.",
+      "phone": "+1 (206) 555-0142",
+      "location": "Seattle, WA",
+      "experienceYears": 8,
+      "expectedSalary": "$185,000 – $215,000",
+      "linkedinUrl": "https://linkedin.com/in/mayalin-ds",
+      "availability": "Open to offers",
+      "preferredWorkMode": "REMOTE",
+      "notificationPreferences": {
+        "jobAlerts": true,
+        "applicationUpdates": true,
+        "interviewReminders": true,
+        "adminAnnouncements": false,
+        "emailDigest": true
+      },
+      "privacySettings": {
+        "profileVisibleToRecruiters": true,
+        "showSalaryExpectation": true,
+        "allowDirectMessages": true
+      },
+      "updatedAt": "2026-12-25T08:25:20.032Z"
+    },
+    {
+      "id": "prf_cand_3",
+      "userId": "usr_cand_3",
+      "headline": "Cloud DevOps & SRE Architect · Kubernetes, Terraform, AWS",
+      "bio": "Leading multi-region reliability programs, observability platforms, and zero-downtime database migrations.",
+      "phone": "+1 (512) 555-0177",
+      "location": "Austin, TX",
+      "experienceYears": 5,
+      "expectedSalary": "$155,000 – $175,000",
+      "linkedinUrl": "https://linkedin.com/in/arjunpatel-sre",
+      "availability": "Notice period 30 days",
+      "preferredWorkMode": "REMOTE",
+      "notificationPreferences": {
+        "jobAlerts": true,
+        "applicationUpdates": true,
+        "interviewReminders": true,
+        "adminAnnouncements": true,
+        "emailDigest": false
+      },
+      "privacySettings": {
+        "profileVisibleToRecruiters": true,
+        "showSalaryExpectation": false,
+        "allowDirectMessages": true
+      },
+      "updatedAt": "2026-12-24T08:25:20.032Z"
+    },
+    {
+      "id": "prf_cand_4",
+      "userId": "usr_cand_4",
+      "headline": "Lead Product Designer · Enterprise Design Systems & Research",
+      "bio": "Crafting accessible B2B SaaS workflows, research-driven information architecture, and cross-platform component libraries.",
+      "phone": "+1 (646) 555-0188",
+      "location": "New York, NY",
+      "experienceYears": 7,
+      "expectedSalary": "$160,000 – $185,000",
+      "linkedinUrl": "https://linkedin.com/in/sofiagarcia-ux",
+      "availability": "Immediate",
+      "preferredWorkMode": "HYBRID",
+      "notificationPreferences": {
+        "jobAlerts": true,
+        "applicationUpdates": true,
+        "interviewReminders": true,
+        "adminAnnouncements": true,
+        "emailDigest": true
+      },
+      "privacySettings": {
+        "profileVisibleToRecruiters": true,
+        "showSalaryExpectation": true,
+        "allowDirectMessages": true
+      },
+      "updatedAt": "2026-12-26T08:25:20.032Z"
+    },
+    {
+      "id": "prf_cand_5",
+      "userId": "usr_cand_5",
+      "headline": "Backend Software Engineer · Django REST, MySQL, Redis",
+      "bio": "Building clean APIs, payment reconciliations, and scalable background workers with strong automated test coverage.",
+      "phone": "+1 (617) 555-0123",
+      "location": "Boston, MA",
+      "experienceYears": 4,
+      "expectedSalary": "$130,000 – $150,000",
+      "availability": "Available in 3 weeks",
+      "preferredWorkMode": "ONSITE",
+      "notificationPreferences": {
+        "jobAlerts": true,
+        "applicationUpdates": true,
+        "interviewReminders": true,
+        "adminAnnouncements": true,
+        "emailDigest": true
+      },
+      "privacySettings": {
+        "profileVisibleToRecruiters": true,
+        "showSalaryExpectation": false,
+        "allowDirectMessages": true
+      },
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "prf_consultant",
+      "userId": "usr_consultant",
+      "headline": "Executive Career Strategist & Former VP of Talent",
+      "bio": "Helping engineering leaders and mid-career professionals land senior roles through structured resume positioning, mock technical loops, and compensation negotiation.",
+      "phone": "+1 (312) 555-0166",
+      "location": "Chicago, IL",
+      "experienceYears": 14,
+      "availability": "Accepting consultations",
+      "preferredWorkMode": "REMOTE",
+      "notificationPreferences": {
+        "jobAlerts": false,
+        "applicationUpdates": true,
+        "interviewReminders": true,
+        "adminAnnouncements": true,
+        "emailDigest": true
+      },
+      "privacySettings": {
+        "profileVisibleToRecruiters": true,
+        "showSalaryExpectation": false,
+        "allowDirectMessages": true
+      },
+      "updatedAt": "2026-12-26T08:25:20.032Z"
+    }
+  ],
+  "educations": [
+    {
+      "id": "edu_1",
+      "userId": "usr_seeker",
+      "institution": "University of California, Berkeley",
+      "degree": "B.S.",
+      "fieldOfStudy": "Electrical Engineering & Computer Sciences",
+      "startYear": "2015",
+      "endYear": "2019",
+      "grade": "3.82 GPA"
+    },
+    {
+      "id": "edu_2",
+      "userId": "usr_cand_2",
+      "institution": "University of Washington",
+      "degree": "M.S.",
+      "fieldOfStudy": "Data Science",
+      "startYear": "2016",
+      "endYear": "2018",
+      "grade": "3.9 GPA"
+    },
+    {
+      "id": "edu_3",
+      "userId": "usr_cand_4",
+      "institution": "Rhode Island School of Design",
+      "degree": "BFA",
+      "fieldOfStudy": "Graphic & Interaction Design",
+      "startYear": "2014",
+      "endYear": "2018"
+    }
+  ],
+  "experiences": [
+    {
+      "id": "exp_1",
+      "userId": "usr_seeker",
+      "company": "Relay Logistics Technologies",
+      "title": "Senior Full-Stack Engineer",
+      "location": "San Francisco, CA",
+      "startDate": "2022-03",
+      "endDate": "Present",
+      "isCurrent": true,
+      "description": "Architected Django REST & React shipment dispatch platform handling 2.4M daily API calls. Reduced p95 query latency by 58% through MySQL indexing and read-replica routing."
+    },
+    {
+      "id": "exp_2",
+      "userId": "usr_seeker",
+      "company": "StrataPay Financial",
+      "title": "Software Engineer",
+      "location": "San Francisco, CA",
+      "startDate": "2019-07",
+      "endDate": "2022-02",
+      "isCurrent": false,
+      "description": "Built automated merchant onboarding workflows, RBAC permission layers, and real-time analytics dashboards using TypeScript, React, Python, and PostgreSQL."
+    },
+    {
+      "id": "exp_3",
+      "userId": "usr_cand_2",
+      "company": "Pacific Analytics Group",
+      "title": "Staff Data Scientist",
+      "location": "Seattle, WA",
+      "startDate": "2021-01",
+      "endDate": "Present",
+      "isCurrent": true,
+      "description": "Led a team of 5 ML engineers deploying churn and revenue forecasting models that improved retention accuracy by 19%."
+    }
+  ],
+  "skills": [
+    {
+      "id": "skl_1",
+      "userId": "usr_seeker",
+      "name": "Python",
+      "proficiency": "Expert",
+      "years": 6
+    },
+    {
+      "id": "skl_2",
+      "userId": "usr_seeker",
+      "name": "Django REST Framework",
+      "proficiency": "Expert",
+      "years": 5
+    },
+    {
+      "id": "skl_3",
+      "userId": "usr_seeker",
+      "name": "React & TypeScript",
+      "proficiency": "Advanced",
+      "years": 5
+    },
+    {
+      "id": "skl_4",
+      "userId": "usr_seeker",
+      "name": "MySQL & Database Design",
+      "proficiency": "Advanced",
+      "years": 6
+    },
+    {
+      "id": "skl_5",
+      "userId": "usr_seeker",
+      "name": "AWS & Docker",
+      "proficiency": "Intermediate",
+      "years": 4
+    },
+    {
+      "id": "skl_6",
+      "userId": "usr_seeker",
+      "name": "System Design",
+      "proficiency": "Advanced",
+      "years": 4
+    },
+    {
+      "id": "skl_7",
+      "userId": "usr_cand_2",
+      "name": "Python",
+      "proficiency": "Expert",
+      "years": 8
+    },
+    {
+      "id": "skl_8",
+      "userId": "usr_cand_2",
+      "name": "SQL",
+      "proficiency": "Expert",
+      "years": 8
+    },
+    {
+      "id": "skl_9",
+      "userId": "usr_cand_2",
+      "name": "Machine Learning",
+      "proficiency": "Expert",
+      "years": 7
+    },
+    {
+      "id": "skl_10",
+      "userId": "usr_cand_3",
+      "name": "Kubernetes",
+      "proficiency": "Expert",
+      "years": 5
+    },
+    {
+      "id": "skl_11",
+      "userId": "usr_cand_3",
+      "name": "Terraform",
+      "proficiency": "Advanced",
+      "years": 4
+    },
+    {
+      "id": "skl_12",
+      "userId": "usr_cand_4",
+      "name": "Figma",
+      "proficiency": "Expert",
+      "years": 7
+    },
+    {
+      "id": "skl_13",
+      "userId": "usr_cand_4",
+      "name": "Design Systems",
+      "proficiency": "Expert",
+      "years": 6
+    },
+    {
+      "id": "skl_14",
+      "userId": "usr_cand_5",
+      "name": "Django",
+      "proficiency": "Advanced",
+      "years": 4
+    },
+    {
+      "id": "skl_15",
+      "userId": "usr_cand_5",
+      "name": "MySQL",
+      "proficiency": "Advanced",
+      "years": 4
+    }
+  ],
+  "certifications": [
+    {
+      "id": "crt_1",
+      "userId": "usr_seeker",
+      "name": "AWS Certified Solutions Architect – Associate",
+      "issuer": "Amazon Web Services",
+      "issueYear": "2024",
+      "credentialId": "AWS-SA-991420"
+    },
+    {
+      "id": "crt_2",
+      "userId": "usr_seeker",
+      "name": "Meta Front-End Developer Professional Certificate",
+      "issuer": "Coursera / Meta",
+      "issueYear": "2023",
+      "credentialId": "META-FE-44012"
+    }
+  ],
+  "projects": [
+    {
+      "id": "prj_1",
+      "userId": "usr_seeker",
+      "title": "LedgerSync Webhook Engine",
+      "role": "Lead Engineer",
+      "techStack": [
+        "Python",
+        "Django",
+        "Celery",
+        "Redis",
+        "MySQL"
+      ],
+      "description": "Open-source idempotent webhook delivery service with exponential backoff, signed payloads, and observability metrics.",
+      "link": "https://github.com/danielpark/ledgersync"
+    },
+    {
+      "id": "prj_2",
+      "userId": "usr_seeker",
+      "title": "MetricsBoard React UI",
+      "role": "Creator",
+      "techStack": [
+        "React",
+        "TypeScript",
+        "Chart.js",
+        "Tailwind CSS"
+      ],
+      "description": "Accessible analytics widget library optimized for dense enterprise SaaS reporting tables and PDF printing.",
+      "link": "https://danielpark.dev/metricsboard"
+    }
+  ],
+  "resumes": [
+    {
+      "id": "res_1",
+      "userId": "usr_seeker",
+      "title": "Senior Full-Stack Engineer — 2026",
+      "template": "executive",
+      "fullName": "Daniel Park",
+      "email": "seeker@example.com",
+      "phone": "+1 (415) 555-0194",
+      "location": "San Francisco, CA",
+      "summary": "Senior Full-Stack Engineer with 6+ years designing reliable Django REST APIs, normalized MySQL schemas, and responsive React/TypeScript web applications for high-growth SaaS teams.",
+      "skills": [
+        "Python",
+        "Django REST Framework",
+        "React",
+        "TypeScript",
+        "MySQL",
+        "AWS",
+        "Docker",
+        "Redis",
+        "System Design"
+      ],
+      "educationIds": [
+        "edu_1"
+      ],
+      "experienceIds": [
+        "exp_1",
+        "exp_2"
+      ],
+      "certificationIds": [
+        "crt_1",
+        "crt_2"
+      ],
+      "projectIds": [
+        "prj_1",
+        "prj_2"
+      ],
+      "fileName": "Daniel_Park_Senior_FullStack_2026.pdf",
+      "isPrimary": true,
+      "createdAt": "2026-11-18T08:25:20.032Z",
+      "updatedAt": "2026-12-26T08:25:20.032Z"
+    },
+    {
+      "id": "res_2",
+      "userId": "usr_seeker",
+      "title": "Backend Platform & API Architect",
+      "template": "technical",
+      "fullName": "Daniel Park",
+      "email": "seeker@example.com",
+      "phone": "+1 (415) 555-0194",
+      "location": "San Francisco, CA",
+      "summary": "Backend-focused engineer specializing in high-availability Python microservices, MySQL query optimization, JWT/RBAC security design, and automated CI/CD.",
+      "skills": [
+        "Python",
+        "Django",
+        "DRF",
+        "MySQL",
+        "PostgreSQL",
+        "Redis",
+        "Celery",
+        "AWS",
+        "Kubernetes"
+      ],
+      "educationIds": [
+        "edu_1"
+      ],
+      "experienceIds": [
+        "exp_1",
+        "exp_2"
+      ],
+      "certificationIds": [
+        "crt_1"
+      ],
+      "projectIds": [
+        "prj_1"
+      ],
+      "fileName": "Daniel_Park_Backend_2026.pdf",
+      "isPrimary": false,
+      "createdAt": "2026-12-06T08:25:20.032Z",
+      "updatedAt": "2026-12-23T08:25:20.032Z"
+    }
+  ],
+  "companies": [
+    {
+      "id": "cmp_northstar",
+      "name": "Northstar Cloud Systems",
+      "slug": "northstar-cloud",
+      "industry": "Enterprise Cloud & SaaS",
+      "size": "500–1,000 employees",
+      "location": "San Francisco, CA",
+      "headquarters": "548 Market St, San Francisco, CA",
+      "website": "https://northstar.example.com",
+      "description": "Northstar Cloud Systems builds observability, workflow orchestration, and compliance automation software trusted by regulated enterprises across North America and Europe.",
+      "culture": "High ownership, written-first documentation, transparent career ladders, and dedicated quarterly learning stipends.",
+      "foundedYear": 2018,
+      "logoInitials": "NS",
+      "brandColor": "#0F172A",
+      "coverImageUrl": "/src/assets/images/featured_tech_office_1798216556364.jpg",
+      "verificationStatus": "VERIFIED",
+      "createdAt": "2026-07-21T08:25:20.032Z",
+      "updatedAt": "2026-12-25T08:25:20.032Z"
+    },
+    {
+      "id": "cmp_cobalt",
+      "name": "Cobalt Financial Technologies",
+      "slug": "cobalt-financial",
+      "industry": "FinTech & Payments",
+      "size": "200–500 employees",
+      "location": "New York, NY",
+      "headquarters": "120 Broadway, New York, NY",
+      "website": "https://cobaltfin.example.com",
+      "description": "Real-time treasury management, automated reconciliation, and cross-border B2B payment infrastructure.",
+      "culture": "Rigorous engineering standards paired with strong work-life balance and hybrid flexibility.",
+      "foundedYear": 2020,
+      "logoInitials": "CF",
+      "brandColor": "#1E3A8A",
+      "verificationStatus": "VERIFIED",
+      "createdAt": "2026-08-10T08:25:20.032Z",
+      "updatedAt": "2026-12-20T08:25:20.032Z"
+    },
+    {
+      "id": "cmp_meridian",
+      "name": "Meridian HealthTech",
+      "slug": "meridian-healthtech",
+      "industry": "Healthcare Technology",
+      "size": "1,000–2,500 employees",
+      "location": "Boston, MA",
+      "headquarters": "225 Franklin St, Boston, MA",
+      "website": "https://meridianhealth.example.com",
+      "description": "Modern clinical scheduling, patient intake automation, and HIPAA-compliant analytics platforms for hospital networks.",
+      "culture": "Patient-first impact, collaborative multidisciplinary squads, and comprehensive healthcare benefits.",
+      "foundedYear": 2016,
+      "logoInitials": "MH",
+      "brandColor": "#0F766E",
+      "verificationStatus": "VERIFIED",
+      "createdAt": "2026-08-20T08:25:20.032Z",
+      "updatedAt": "2026-12-24T08:25:20.032Z"
+    },
+    {
+      "id": "cmp_verdant",
+      "name": "Verdant Energy Labs",
+      "slug": "verdant-energy",
+      "industry": "Climate & Clean Energy",
+      "size": "50–200 employees",
+      "location": "Austin, TX",
+      "headquarters": "401 Congress Ave, Austin, TX",
+      "website": "https://verdantenergy.example.com",
+      "description": "Grid-scale battery forecasting software and commercial solar dispatch optimization.",
+      "culture": "Mission-driven scientists and software engineers solving industrial decarbonization.",
+      "foundedYear": 2021,
+      "logoInitials": "VE",
+      "brandColor": "#166534",
+      "verificationStatus": "PENDING",
+      "createdAt": "2026-11-30T08:25:20.032Z",
+      "updatedAt": "2026-12-26T08:25:20.032Z"
+    },
+    {
+      "id": "cmp_helion",
+      "name": "Helion Robotics",
+      "slug": "helion-robotics",
+      "industry": "Industrial Automation",
+      "size": "200–500 employees",
+      "location": "Seattle, WA",
+      "headquarters": "1100 2nd Ave, Seattle, WA",
+      "website": "https://helionrobotics.example.com",
+      "description": "Autonomous warehouse perception software and fleet coordination platforms.",
+      "culture": "Hands-on hardware/software integration with rapid customer field deployments.",
+      "foundedYear": 2019,
+      "logoInitials": "HR",
+      "brandColor": "#334155",
+      "verificationStatus": "VERIFIED",
+      "createdAt": "2026-09-29T08:25:20.032Z",
+      "updatedAt": "2026-12-18T08:25:20.032Z"
+    },
+    {
+      "id": "cmp_harbor",
+      "name": "Harbor Logistics Group",
+      "slug": "harbor-logistics",
+      "industry": "Supply Chain & Maritime",
+      "size": "500–1,000 employees",
+      "location": "Chicago, IL",
+      "headquarters": "233 S Wacker Dr, Chicago, IL",
+      "website": "https://harborlogistics.example.com",
+      "description": "Digital freight brokerage, port visibility APIs, and predictive customs documentation.",
+      "culture": "Pragmatic, customer-obsessed teams modernizing global commerce infrastructure.",
+      "foundedYear": 2015,
+      "logoInitials": "HL",
+      "brandColor": "#1E293B",
+      "verificationStatus": "PENDING",
+      "createdAt": "2026-12-12T08:25:20.032Z",
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    }
+  ],
+  "companyEmployees": [
+    {
+      "id": "emp_1",
+      "companyId": "cmp_northstar",
+      "userId": "usr_company_admin",
+      "jobTitle": "VP of People & Talent",
+      "department": "People Operations",
+      "role": "COMPANY_ADMIN",
+      "joinedAt": "2026-07-31T08:25:20.032Z"
+    },
+    {
+      "id": "emp_2",
+      "companyId": "cmp_northstar",
+      "userId": "usr_hr_manager",
+      "jobTitle": "Senior HR Manager",
+      "department": "Talent Acquisition",
+      "role": "HR_MANAGER",
+      "joinedAt": "2026-08-15T08:25:20.032Z"
+    },
+    {
+      "id": "emp_3",
+      "companyId": "cmp_northstar",
+      "userId": "usr_recruiter",
+      "jobTitle": "Technical Recruiter",
+      "department": "Talent Acquisition",
+      "role": "RECRUITER",
+      "joinedAt": "2026-08-30T08:25:20.032Z"
+    },
+    {
+      "id": "emp_4",
+      "companyId": "cmp_cobalt",
+      "userId": "usr_cmp_cobalt",
+      "jobTitle": "Head of Talent",
+      "department": "People",
+      "role": "COMPANY_ADMIN",
+      "joinedAt": "2026-09-14T08:25:20.032Z"
+    },
+    {
+      "id": "emp_5",
+      "companyId": "cmp_meridian",
+      "userId": "usr_cmp_meridian",
+      "jobTitle": "Director of HR",
+      "department": "Human Resources",
+      "role": "COMPANY_ADMIN",
+      "joinedAt": "2026-09-21T08:25:20.032Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat_eng",
+      "name": "Software Engineering",
+      "slug": "software-engineering",
+      "description": "Full-stack, backend, frontend, and systems roles."
+    },
+    {
+      "id": "cat_data",
+      "name": "Data & Analytics",
+      "slug": "data-analytics",
+      "description": "Data science, BI engineering, and applied ML."
+    },
+    {
+      "id": "cat_cloud",
+      "name": "Cloud & DevOps",
+      "slug": "cloud-devops",
+      "description": "SRE, platform infrastructure, and Kubernetes."
+    },
+    {
+      "id": "cat_design",
+      "name": "Product & Design",
+      "slug": "product-design",
+      "description": "UX research, design systems, and product management."
+    },
+    {
+      "id": "cat_sec",
+      "name": "Cybersecurity",
+      "slug": "cybersecurity",
+      "description": "Application security, GRC, and cloud defense."
+    },
+    {
+      "id": "cat_fin",
+      "name": "Finance & Operations",
+      "slug": "finance-operations",
+      "description": "FP&A, treasury, and revenue operations."
+    },
+    {
+      "id": "cat_hr",
+      "name": "People & Recruiting",
+      "slug": "people-recruiting",
+      "description": "Talent acquisition, HRBP, and L&D specialists."
+    },
+    {
+      "id": "cat_sales",
+      "name": "Enterprise Sales",
+      "slug": "enterprise-sales",
+      "description": "Account executives, solutions engineering, and CS."
+    }
+  ],
+  "jobs": [
+    {
+      "id": "job_1",
+      "companyId": "cmp_northstar",
+      "categoryId": "cat_eng",
+      "createdByUserId": "usr_hr_manager",
+      "title": "Senior Full-Stack Engineer (Django & React)",
+      "location": "San Francisco, CA",
+      "workMode": "HYBRID",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 155000,
+      "salaryMax": 185000,
+      "currency": "USD",
+      "experienceMin": 5,
+      "experienceMax": 9,
+      "description": "Lead end-to-end delivery of our enterprise compliance dashboard and REST API layer. You will partner closely with product designers, SREs, and customer teams to ship reliable features used by over 4,000 organizations.",
+      "responsibilities": [
+        "Design and build scalable Django REST Framework endpoints backed by normalized MySQL schemas.",
+        "Develop accessible, high-density React & TypeScript interfaces for reporting and workflow approvals.",
+        "Optimize complex SQL queries, indexing strategies, and asynchronous job pipelines.",
+        "Mentor mid-level engineers through thorough code reviews and architecture RFCs."
+      ],
+      "qualifications": [
+        "5+ years of production full-stack experience with Python/Django and modern React.",
+        "Strong command of relational database modeling, migrations, and query tuning.",
+        "Experience with JWT authentication, RBAC security patterns, and automated testing."
+      ],
+      "skills": [
+        "Python",
+        "Django",
+        "React",
+        "TypeScript",
+        "MySQL",
+        "AWS",
+        "Docker"
+      ],
+      "benefits": [
+        "Comprehensive medical & dental",
+        "401(k) 4% match",
+        "$3,000 annual learning budget",
+        "Flexible hybrid schedule"
+      ],
+      "deadline": "2027-01-29T08:25:20.032Z",
+      "status": "PUBLISHED",
+      "viewsCount": 418,
+      "openings": 2,
+      "isFeatured": true,
+      "createdAt": "2026-12-16T08:25:20.032Z",
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "job_2",
+      "companyId": "cmp_northstar",
+      "categoryId": "cat_cloud",
+      "createdByUserId": "usr_hr_manager",
+      "title": "Staff Site Reliability Engineer",
+      "location": "Remote (US / Canada)",
+      "workMode": "REMOTE",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 175000,
+      "salaryMax": 210000,
+      "currency": "USD",
+      "experienceMin": 6,
+      "experienceMax": 12,
+      "description": "Own multi-region availability, incident response automation, and Kubernetes platform engineering across Northstar Cloud Systems.",
+      "responsibilities": [
+        "Architect zero-downtime deployment strategies across AWS EKS clusters.",
+        "Build SLO dashboards, automated runbooks, and cost governance guardrails.",
+        "Partner with backend leads on database failover drills and load testing."
+      ],
+      "qualifications": [
+        "6+ years in SRE, DevOps, or cloud infrastructure roles.",
+        "Expertise with Terraform, Kubernetes, Prometheus, and Linux networking."
+      ],
+      "skills": [
+        "Kubernetes",
+        "Terraform",
+        "AWS",
+        "Python",
+        "Prometheus",
+        "PostgreSQL"
+      ],
+      "benefits": [
+        "100% remote stipend",
+        "Equity grant",
+        "Unlimited PTO with 15-day minimum"
+      ],
+      "deadline": "2027-02-06T08:25:20.032Z",
+      "status": "PUBLISHED",
+      "viewsCount": 289,
+      "openings": 1,
+      "isFeatured": true,
+      "createdAt": "2026-12-19T08:25:20.032Z",
+      "updatedAt": "2026-12-26T08:25:20.032Z"
+    },
+    {
+      "id": "job_3",
+      "companyId": "cmp_northstar",
+      "categoryId": "cat_design",
+      "createdByUserId": "usr_company_admin",
+      "title": "Lead Product Designer — Design Systems",
+      "location": "San Francisco, CA",
+      "workMode": "HYBRID",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 150000,
+      "salaryMax": 178000,
+      "currency": "USD",
+      "experienceMin": 5,
+      "experienceMax": 10,
+      "description": "Shape the visual architecture, accessibility standards, and reusable React/Figma component library across the JobConnect and Northstar enterprise suites.",
+      "responsibilities": [
+        "Evolve design tokens, table patterns, and data visualization standards.",
+        "Run usability testing sessions with HR managers and executive buyers.",
+        "Partner closely with frontend engineers to maintain high implementation fidelity."
+      ],
+      "qualifications": [
+        "Strong portfolio showcasing complex B2B SaaS workflows and design systems.",
+        "Fluency in Figma variables, WCAG AA contrast guidelines, and responsive layouts."
+      ],
+      "skills": [
+        "Figma",
+        "Design Systems",
+        "UX Research",
+        "Accessibility",
+        "Prototyping"
+      ],
+      "benefits": [
+        "Studio hardware budget",
+        "Health & wellness stipend",
+        "Parental leave"
+      ],
+      "deadline": "2027-01-22T08:25:20.032Z",
+      "status": "PUBLISHED",
+      "viewsCount": 204,
+      "openings": 1,
+      "isFeatured": false,
+      "createdAt": "2026-12-13T08:25:20.032Z",
+      "updatedAt": "2026-12-25T08:25:20.032Z"
+    },
+    {
+      "id": "job_4",
+      "companyId": "cmp_cobalt",
+      "categoryId": "cat_data",
+      "createdByUserId": "usr_cmp_cobalt",
+      "title": "Senior Data Scientist — Fraud & Risk",
+      "location": "New York, NY",
+      "workMode": "HYBRID",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 170000,
+      "salaryMax": 205000,
+      "currency": "USD",
+      "experienceMin": 5,
+      "experienceMax": 9,
+      "description": "Develop real-time anomaly detection and transaction scoring models safeguarding billions in B2B treasury payments.",
+      "responsibilities": [
+        "Train, calibrate, and monitor gradient boosting and graph-based risk models.",
+        "Collaborate with engineering to deploy low-latency scoring APIs."
+      ],
+      "qualifications": [
+        "M.S. or equivalent experience in Statistics, Computer Science, or Mathematics.",
+        "Expertise in Python, SQL, scikit-learn, and production model monitoring."
+      ],
+      "skills": [
+        "Python",
+        "SQL",
+        "Machine Learning",
+        "Statistics",
+        "Airflow"
+      ],
+      "benefits": [
+        "Performance bonus",
+        "Commuter benefits",
+        "Premium healthcare"
+      ],
+      "deadline": "2027-01-26T08:25:20.032Z",
+      "status": "PUBLISHED",
+      "viewsCount": 356,
+      "openings": 2,
+      "isFeatured": true,
+      "createdAt": "2026-12-20T08:25:20.032Z",
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "job_5",
+      "companyId": "cmp_meridian",
+      "categoryId": "cat_eng",
+      "createdByUserId": "usr_cmp_meridian",
+      "title": "Backend API Engineer (Python / MySQL)",
+      "location": "Boston, MA",
+      "workMode": "ONSITE",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 128000,
+      "salaryMax": 152000,
+      "currency": "USD",
+      "experienceMin": 3,
+      "experienceMax": 6,
+      "description": "Build HIPAA-compliant clinical intake APIs and HL7/FHIR data pipelines supporting 140+ regional medical centers.",
+      "responsibilities": [
+        "Develop well-tested Django REST services with strict audit logging.",
+        "Maintain database schema migrations and backup verification workflows."
+      ],
+      "qualifications": [
+        "3+ years of Python backend development and relational SQL expertise.",
+        "Familiarity with healthcare compliance or regulated enterprise systems is a plus."
+      ],
+      "skills": [
+        "Python",
+        "Django",
+        "MySQL",
+        "REST APIs",
+        "Redis",
+        "Docker"
+      ],
+      "benefits": [
+        "Tuition reimbursement",
+        "On-site fitness center",
+        "401(k) match"
+      ],
+      "deadline": "2027-02-02T08:25:20.032Z",
+      "status": "PUBLISHED",
+      "viewsCount": 187,
+      "openings": 3,
+      "isFeatured": true,
+      "createdAt": "2026-12-22T08:25:20.032Z",
+      "updatedAt": "2026-12-26T08:25:20.032Z"
+    },
+    {
+      "id": "job_6",
+      "companyId": "cmp_cobalt",
+      "categoryId": "cat_sec",
+      "createdByUserId": "usr_cmp_cobalt",
+      "title": "Application Security Engineer",
+      "location": "Remote (US)",
+      "workMode": "REMOTE",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 162000,
+      "salaryMax": 192000,
+      "currency": "USD",
+      "experienceMin": 4,
+      "experienceMax": 8,
+      "description": "Conduct threat modeling, secure code reviews, and automated SAST/DAST integration across Cobalt Financial engineering teams.",
+      "responsibilities": [
+        "Lead security architecture reviews for payment APIs and IAM systems.",
+        "Coordinate external penetration tests and track remediation SLAs."
+      ],
+      "qualifications": [
+        "Deep familiarity with OWASP Top 10, OAuth 2.0, JWT hardening, and cloud IAM."
+      ],
+      "skills": [
+        "AppSec",
+        "OAuth 2.0",
+        "Python",
+        "AWS IAM",
+        "Threat Modeling"
+      ],
+      "benefits": [
+        "Security conference budget",
+        "Home office allowance",
+        "Equity"
+      ],
+      "deadline": "2027-01-19T08:25:20.032Z",
+      "status": "PUBLISHED",
+      "viewsCount": 163,
+      "openings": 1,
+      "isFeatured": false,
+      "createdAt": "2026-12-17T08:25:20.032Z",
+      "updatedAt": "2026-12-24T08:25:20.032Z"
+    },
+    {
+      "id": "job_7",
+      "companyId": "cmp_helion",
+      "categoryId": "cat_eng",
+      "createdByUserId": "usr_admin",
+      "title": "Frontend Systems Engineer (TypeScript)",
+      "location": "Seattle, WA",
+      "workMode": "HYBRID",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 142000,
+      "salaryMax": 168000,
+      "currency": "USD",
+      "experienceMin": 3,
+      "experienceMax": 7,
+      "description": "Build real-time fleet telemetry and warehouse simulation dashboards for autonomous robotics operators.",
+      "responsibilities": [
+        "Deliver responsive React dashboards with live WebSocket updates.",
+        "Maintain strict TypeScript coverage and performance budgets."
+      ],
+      "qualifications": [
+        "3+ years building complex SPAs with React and TypeScript."
+      ],
+      "skills": [
+        "React",
+        "TypeScript",
+        "WebSockets",
+        "Tailwind CSS",
+        "Chart.js"
+      ],
+      "benefits": [
+        "Relocation assistance",
+        "Stock options",
+        "Catered lunches"
+      ],
+      "deadline": "2027-01-27T08:25:20.032Z",
+      "status": "PUBLISHED",
+      "viewsCount": 221,
+      "openings": 2,
+      "isFeatured": false,
+      "createdAt": "2026-12-21T08:25:20.032Z",
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "job_8",
+      "companyId": "cmp_meridian",
+      "categoryId": "cat_hr",
+      "createdByUserId": "usr_cmp_meridian",
+      "title": "Technical Talent Acquisition Partner",
+      "location": "Remote (US East)",
+      "workMode": "REMOTE",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 98000,
+      "salaryMax": 122000,
+      "currency": "USD",
+      "experienceMin": 3,
+      "experienceMax": 6,
+      "description": "Own full-cycle sourcing, structured interviewing, and hiring manager enablement for Meridian engineering and product organizations.",
+      "responsibilities": [
+        "Manage pipelines for 12–15 concurrent technical requisitions.",
+        "Partner with HR leadership on DEI sourcing metrics and time-to-fill goals."
+      ],
+      "qualifications": [
+        "3+ years recruiting software engineers or data scientists in-house."
+      ],
+      "skills": [
+        "Technical Recruiting",
+        "ATS Pipelines",
+        "Stakeholder Management",
+        "Sourcing"
+      ],
+      "benefits": [
+        "Flexible work hours",
+        "Comprehensive healthcare",
+        "Annual bonus"
+      ],
+      "deadline": "2027-01-24T08:25:20.032Z",
+      "status": "PUBLISHED",
+      "viewsCount": 144,
+      "openings": 1,
+      "isFeatured": false,
+      "createdAt": "2026-12-23T08:25:20.032Z",
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "job_9",
+      "companyId": "cmp_verdant",
+      "categoryId": "cat_data",
+      "createdByUserId": "usr_admin",
+      "title": "Energy Systems Data Engineer",
+      "location": "Austin, TX",
+      "workMode": "HYBRID",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 132000,
+      "salaryMax": 158000,
+      "currency": "USD",
+      "experienceMin": 3,
+      "experienceMax": 7,
+      "description": "Build reliable time-series ingestion pipelines processing utility telemetry and solar generation data.",
+      "responsibilities": [
+        "Maintain scalable ETL jobs in Python and SQL.",
+        "Collaborate with forecasting scientists to standardize data contracts."
+      ],
+      "qualifications": [
+        "Hands-on experience with SQL, Python, and cloud data warehouses."
+      ],
+      "skills": [
+        "Python",
+        "SQL",
+        "ETL",
+        "AWS",
+        "Time-Series Data"
+      ],
+      "benefits": [
+        "Climate mission equity",
+        "Health coverage",
+        "Hybrid flexibility"
+      ],
+      "deadline": "2027-02-11T08:25:20.032Z",
+      "status": "PENDING_REVIEW",
+      "viewsCount": 38,
+      "openings": 1,
+      "isFeatured": false,
+      "createdAt": "2026-12-25T08:25:20.032Z",
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "job_10",
+      "companyId": "cmp_harbor",
+      "categoryId": "cat_fin",
+      "createdByUserId": "usr_admin",
+      "title": "Senior FP&A Analyst",
+      "location": "Chicago, IL",
+      "workMode": "ONSITE",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 108000,
+      "salaryMax": 128000,
+      "currency": "USD",
+      "experienceMin": 4,
+      "experienceMax": 7,
+      "description": "Own quarterly budgeting, SaaS unit economics reporting, and executive variance commentary.",
+      "responsibilities": [
+        "Build rolling financial models and board reporting decks."
+      ],
+      "qualifications": [
+        "4+ years in corporate finance, FP&A, or investment banking."
+      ],
+      "skills": [
+        "Financial Modeling",
+        "SQL",
+        "Excel",
+        "Variance Analysis"
+      ],
+      "benefits": [
+        "Annual bonus",
+        "Transit pass",
+        "401(k) match"
+      ],
+      "deadline": "2027-01-15T08:25:20.032Z",
+      "status": "PUBLISHED",
+      "viewsCount": 92,
+      "openings": 1,
+      "isFeatured": false,
+      "createdAt": "2026-12-14T08:25:20.032Z",
+      "updatedAt": "2026-12-23T08:25:20.032Z"
+    },
+    {
+      "id": "job_11",
+      "companyId": "cmp_northstar",
+      "categoryId": "cat_sales",
+      "createdByUserId": "usr_company_admin",
+      "title": "Enterprise Solutions Architect",
+      "location": "Remote (US)",
+      "workMode": "REMOTE",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 148000,
+      "salaryMax": 175000,
+      "currency": "USD",
+      "experienceMin": 5,
+      "experienceMax": 9,
+      "description": "Guide Fortune 500 buyers through technical evaluations, SSO/SCIM architecture, and API integration proofs of concept.",
+      "responsibilities": [
+        "Lead discovery workshops and technical RFP responses."
+      ],
+      "qualifications": [
+        "Background in pre-sales engineering or distributed SaaS deployments."
+      ],
+      "skills": [
+        "Solutions Architecture",
+        "REST APIs",
+        "SSO / SAML",
+        "Python",
+        "Cloud Security"
+      ],
+      "benefits": [
+        "Uncapped commission tier",
+        "Remote office stipend",
+        "Equity"
+      ],
+      "deadline": "2027-01-30T08:25:20.032Z",
+      "status": "PUBLISHED",
+      "viewsCount": 158,
+      "openings": 2,
+      "isFeatured": false,
+      "createdAt": "2026-12-18T08:25:20.032Z",
+      "updatedAt": "2026-12-26T08:25:20.032Z"
+    },
+    {
+      "id": "job_12",
+      "companyId": "cmp_helion",
+      "categoryId": "cat_eng",
+      "createdByUserId": "usr_admin",
+      "title": "Software Engineering Intern — Summer 2027",
+      "location": "Seattle, WA",
+      "workMode": "ONSITE",
+      "employmentType": "INTERNSHIP",
+      "salaryMin": 68000,
+      "salaryMax": 78000,
+      "currency": "USD",
+      "experienceMin": 0,
+      "experienceMax": 1,
+      "description": "Twelve-week paid engineering internship contributing to backend simulation services and operator tooling.",
+      "responsibilities": [
+        "Deliver a scoped production feature with mentorship from a senior engineer."
+      ],
+      "qualifications": [
+        "Pursuing B.S./M.S. in Computer Science or related field."
+      ],
+      "skills": [
+        "Python",
+        "TypeScript",
+        "Git",
+        "Algorithms"
+      ],
+      "benefits": [
+        "Housing stipend",
+        "Mentorship program",
+        "Return offer track"
+      ],
+      "deadline": "2027-02-21T08:25:20.032Z",
+      "status": "PUBLISHED",
+      "viewsCount": 312,
+      "openings": 4,
+      "isFeatured": false,
+      "createdAt": "2026-12-24T08:25:20.032Z",
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    }
+  ],
+  "savedJobs": [
+    {
+      "id": "sav_1",
+      "userId": "usr_seeker",
+      "jobId": "job_2",
+      "createdAt": "2026-12-24T08:25:20.032Z"
+    },
+    {
+      "id": "sav_2",
+      "userId": "usr_seeker",
+      "jobId": "job_4",
+      "createdAt": "2026-12-26T08:25:20.032Z"
+    }
+  ],
+  "applications": [
+    {
+      "id": "app_1",
+      "jobId": "job_1",
+      "applicantId": "usr_seeker",
+      "resumeId": "res_1",
+      "assignedRecruiterId": "usr_recruiter",
+      "coverLetter": "I have spent six years building production Django REST services and React dashboards at Relay Logistics and StrataPay, directly reducing MySQL query latency by 58%. I would love to bring this experience to Northstar Cloud Systems.",
+      "status": "INTERVIEW_SCHEDULED",
+      "score": 91,
+      "recruiterNotes": "Strong Django + MySQL depth and crisp system design communication. Proceed to Technical panel.",
+      "appliedAt": "2026-12-19T08:25:20.032Z",
+      "updatedAt": "2026-12-26T08:25:20.032Z"
+    },
+    {
+      "id": "app_2",
+      "jobId": "job_1",
+      "applicantId": "usr_cand_5",
+      "assignedRecruiterId": "usr_recruiter",
+      "coverLetter": "Experienced backend engineer working extensively with Django REST, Redis, and MySQL in high-compliance payment environments.",
+      "status": "SHORTLISTED",
+      "score": 82,
+      "recruiterNotes": "Solid backend foundation; needs frontend calibration during screen.",
+      "appliedAt": "2026-12-20T08:25:20.032Z",
+      "updatedAt": "2026-12-25T08:25:20.032Z"
+    },
+    {
+      "id": "app_3",
+      "jobId": "job_2",
+      "applicantId": "usr_cand_3",
+      "assignedRecruiterId": "usr_recruiter",
+      "coverLetter": "Managed multi-region Kubernetes clusters and Terraform automation across 120+ microservices.",
+      "status": "INTERVIEW_SCHEDULED",
+      "score": 94,
+      "recruiterNotes": "Exceptional SRE metrics and calm incident command track record.",
+      "appliedAt": "2026-12-21T08:25:20.032Z",
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "app_4",
+      "jobId": "job_3",
+      "applicantId": "usr_cand_4",
+      "assignedRecruiterId": "usr_recruiter",
+      "coverLetter": "Led two enterprise design system migrations from Figma tokens to accessible React component libraries.",
+      "status": "SELECTED",
+      "score": 95,
+      "recruiterNotes": "Unanimous hire recommendation from design & frontend panel.",
+      "appliedAt": "2026-12-15T08:25:20.032Z",
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "app_5",
+      "jobId": "job_4",
+      "applicantId": "usr_cand_2",
+      "assignedRecruiterId": "usr_recruiter",
+      "coverLetter": "Staff data scientist with production forecasting and risk-scoring experience in Python and SQL.",
+      "status": "UNDER_REVIEW",
+      "score": 88,
+      "recruiterNotes": "Reviewing published case studies with hiring manager.",
+      "appliedAt": "2026-12-23T08:25:20.032Z",
+      "updatedAt": "2026-12-26T08:25:20.032Z"
+    },
+    {
+      "id": "app_6",
+      "jobId": "job_5",
+      "applicantId": "usr_seeker",
+      "resumeId": "res_2",
+      "coverLetter": "Excited about Meridian HealthTech’s mission to modernize clinical APIs with strong audit logging and relational schema rigor.",
+      "status": "APPLIED",
+      "score": 79,
+      "recruiterNotes": "",
+      "appliedAt": "2026-12-26T08:25:20.032Z",
+      "updatedAt": "2026-12-26T08:25:20.032Z"
+    },
+    {
+      "id": "app_7",
+      "jobId": "job_11",
+      "applicantId": "usr_cand_3",
+      "assignedRecruiterId": "usr_recruiter",
+      "coverLetter": "Partnered closely with enterprise customers on cloud migrations and SSO rollout.",
+      "status": "APPLIED",
+      "score": 75,
+      "recruiterNotes": "Evaluate pre-sales communication background.",
+      "appliedAt": "2026-12-25T08:25:20.032Z",
+      "updatedAt": "2026-12-25T08:25:20.032Z"
+    },
+    {
+      "id": "app_8",
+      "jobId": "job_1",
+      "applicantId": "usr_cand_2",
+      "assignedRecruiterId": "usr_recruiter",
+      "coverLetter": "Interested in broadening from data platforms into full-stack product architecture.",
+      "status": "REJECTED",
+      "score": 64,
+      "recruiterNotes": "Strong engineer, better aligned with Senior Data Scientist opening.",
+      "appliedAt": "2026-12-17T08:25:20.032Z",
+      "updatedAt": "2026-12-24T08:25:20.032Z"
+    },
+    {
+      "id": "app_9",
+      "jobId": "job_7",
+      "applicantId": "usr_seeker",
+      "resumeId": "res_1",
+      "coverLetter": "Extensive React, TypeScript, and Chart.js dashboard engineering background.",
+      "status": "UNDER_REVIEW",
+      "score": 86,
+      "recruiterNotes": "Strong match on UI telemetry stack.",
+      "appliedAt": "2026-12-24T08:25:20.032Z",
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "app_10",
+      "jobId": "job_1",
+      "applicantId": "usr_cand_3",
+      "assignedRecruiterId": "usr_recruiter",
+      "coverLetter": "Platform engineer transitioning toward full-stack architecture with strong Python, SQL, and AWS reliability experience.",
+      "status": "ASSESSMENT",
+      "score": 84,
+      "recruiterNotes": "Assigned timed Python/Django & SQL technical assessment.",
+      "appliedAt": "2026-12-22T08:25:20.032Z",
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    }
+  ],
+  "statusHistory": [
+    {
+      "id": "hst_1",
+      "applicationId": "app_1",
+      "fromStatus": null,
+      "toStatus": "APPLIED",
+      "changedByUserId": "usr_seeker",
+      "note": "Application submitted with primary resume.",
+      "createdAt": "2026-12-19T08:25:20.032Z"
+    },
+    {
+      "id": "hst_2",
+      "applicationId": "app_1",
+      "fromStatus": "APPLIED",
+      "toStatus": "UNDER_REVIEW",
+      "changedByUserId": "usr_recruiter",
+      "note": "Initial resume screening passed.",
+      "createdAt": "2026-12-21T08:25:20.032Z"
+    },
+    {
+      "id": "hst_3",
+      "applicationId": "app_1",
+      "fromStatus": "UNDER_REVIEW",
+      "toStatus": "SHORTLISTED",
+      "changedByUserId": "usr_hr_manager",
+      "note": "Shortlisted for hiring manager review.",
+      "createdAt": "2026-12-24T08:25:20.032Z"
+    },
+    {
+      "id": "hst_4",
+      "applicationId": "app_1",
+      "fromStatus": "SHORTLISTED",
+      "toStatus": "INTERVIEW_SCHEDULED",
+      "changedByUserId": "usr_recruiter",
+      "note": "Technical Round scheduled with Elena & engineering panel.",
+      "createdAt": "2026-12-26T08:25:20.032Z"
+    },
+    {
+      "id": "hst_5",
+      "applicationId": "app_4",
+      "fromStatus": "INTERVIEW_SCHEDULED",
+      "toStatus": "SELECTED",
+      "changedByUserId": "usr_hr_manager",
+      "note": "Final executive offer approved.",
+      "createdAt": "2026-12-27T08:25:20.032Z"
+    }
+  ],
+  "interviews": [
+    {
+      "id": "int_1",
+      "applicationId": "app_1",
+      "jobId": "job_1",
+      "candidateId": "usr_seeker",
+      "interviewerId": "usr_recruiter",
+      "companyId": "cmp_northstar",
+      "round": "Technical",
+      "scheduledAt": "2026-12-30T08:25:20.032Z",
+      "durationMinutes": 60,
+      "meetingLink": "https://meet.jobconnect.io/northstar-tech-daniel",
+      "locationType": "Online",
+      "status": "Scheduled",
+      "notes": "Focus on Django REST API design, MySQL indexing trade-offs, and React state architecture.",
+      "createdAt": "2026-12-26T08:25:20.032Z",
+      "updatedAt": "2026-12-26T08:25:20.032Z"
+    },
+    {
+      "id": "int_2",
+      "applicationId": "app_3",
+      "jobId": "job_2",
+      "candidateId": "usr_cand_3",
+      "interviewerId": "usr_hr_manager",
+      "companyId": "cmp_northstar",
+      "round": "System Design",
+      "scheduledAt": "2026-12-31T08:25:20.032Z",
+      "durationMinutes": 75,
+      "meetingLink": "https://meet.jobconnect.io/northstar-sre-arjun",
+      "locationType": "Online",
+      "status": "Scheduled",
+      "notes": "Multi-region failover architecture whiteboard session.",
+      "createdAt": "2026-12-27T08:25:20.032Z",
+      "updatedAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "int_3",
+      "applicationId": "app_4",
+      "jobId": "job_3",
+      "candidateId": "usr_cand_4",
+      "interviewerId": "usr_company_admin",
+      "companyId": "cmp_northstar",
+      "round": "Final Executive",
+      "scheduledAt": "2026-12-25T08:25:20.032Z",
+      "durationMinutes": 45,
+      "meetingLink": "https://meet.jobconnect.io/northstar-final-sofia",
+      "locationType": "Online",
+      "status": "Completed",
+      "notes": "Portfolio defense and cross-functional design leadership alignment.",
+      "createdAt": "2026-12-22T08:25:20.032Z",
+      "updatedAt": "2026-12-25T08:25:20.032Z"
+    }
+  ],
+  "interviewFeedbacks": [
+    {
+      "id": "fbk_1",
+      "interviewId": "int_3",
+      "interviewerId": "usr_company_admin",
+      "technicalScore": 5,
+      "communicationScore": 5,
+      "problemSolvingScore": 5,
+      "recommendation": "Strong Hire",
+      "comments": "Sofia demonstrated exceptional systems thinking across design tokens, accessibility compliance, and engineering handoff rituals.",
+      "createdAt": "2026-12-26T08:25:20.032Z"
+    }
+  ],
+  "assessments": [
+    {
+      "id": "asm_1",
+      "title": "Full-Stack Python, Django & React Assessment",
+      "category": "Technical MCQ",
+      "description": "Evaluate practical fluency with Django ORM optimization, REST security, JWT flows, and React rendering patterns.",
+      "durationMinutes": 12,
+      "passingScore": 70,
+      "difficulty": "Senior",
+      "createdByUserId": "usr_hr_manager",
+      "createdAt": "2026-11-28T08:25:20.032Z"
+    },
+    {
+      "id": "asm_2",
+      "title": "Relational Database & MySQL Architecture",
+      "category": "SQL & Backend",
+      "description": "Test indexing strategy, normalization, ACID transactions, foreign-key integrity, and query plan diagnostics.",
+      "durationMinutes": 10,
+      "passingScore": 70,
+      "difficulty": "Intermediate",
+      "createdByUserId": "usr_hr_manager",
+      "createdAt": "2026-12-03T08:25:20.032Z"
+    },
+    {
+      "id": "asm_3",
+      "title": "Analytical Reasoning & Aptitude Screen",
+      "category": "Aptitude",
+      "description": "Structured problem-solving, probability interpretation, and workflow prioritization benchmark.",
+      "durationMinutes": 10,
+      "passingScore": 60,
+      "difficulty": "Entry",
+      "createdByUserId": "usr_admin",
+      "createdAt": "2026-11-13T08:25:20.032Z"
+    }
+  ],
+  "assessmentQuestions": [
+    {
+      "id": "q_1",
+      "assessmentId": "asm_1",
+      "prompt": "In Django ORM, which method best prevents N+1 queries when fetching ForeignKey related objects in a single SQL JOIN?",
+      "options": [
+        "select_related()",
+        "prefetch_related()",
+        "only()",
+        "annotate()"
+      ],
+      "correctIndex": 0,
+      "explanation": "select_related() performs an SQL JOIN for single-valued relationships (ForeignKey and OneToOneField) so related rows arrive in one query.",
+      "points": 20
+    },
+    {
+      "id": "q_2",
+      "assessmentId": "asm_1",
+      "prompt": "Which HTTP status code is most appropriate when an authenticated user lacks role permissions to access another company’s recruitment records?",
+      "options": [
+        "401 Unauthorized",
+        "403 Forbidden",
+        "404 Not Found",
+        "409 Conflict"
+      ],
+      "correctIndex": 1,
+      "explanation": "403 Forbidden indicates valid authentication but insufficient authorization for the requested resource.",
+      "points": 20
+    },
+    {
+      "id": "q_3",
+      "assessmentId": "asm_1",
+      "prompt": "In React, why should list items use stable unique IDs as the `key` prop instead of array indices?",
+      "options": [
+        "To improve CSS specificity",
+        "To preserve DOM/component identity during reordering or deletion",
+        "To disable Strict Mode warnings",
+        "To cache API responses automatically"
+      ],
+      "correctIndex": 1,
+      "explanation": "Stable unique keys let React reconcile added, removed, or reordered items accurately without misaligning state.",
+      "points": 20
+    },
+    {
+      "id": "q_4",
+      "assessmentId": "asm_1",
+      "prompt": "When securing passwords in a production backend, which approach is recommended?",
+      "options": [
+        "Plain SHA-256 hash",
+        "Base64 encoding",
+        "Adaptive salted KDF such as Argon2, bcrypt, or scrypt",
+        "Symmetric AES encryption with a static key"
+      ],
+      "correctIndex": 2,
+      "explanation": "Memory-hard, salted password hashing functions like Argon2, bcrypt, or scrypt resist brute-force and rainbow-table attacks.",
+      "points": 20
+    },
+    {
+      "id": "q_5",
+      "assessmentId": "asm_1",
+      "prompt": "Which Django REST Framework class enforces role-based access before executing a view action?",
+      "options": [
+        "Serializer",
+        "BasePermission",
+        "PaginationClass",
+        "MiddlewareMixin"
+      ],
+      "correctIndex": 1,
+      "explanation": "DRF permission classes subclass BasePermission and implement has_permission/has_object_permission.",
+      "points": 20
+    },
+    {
+      "id": "q_6",
+      "assessmentId": "asm_2",
+      "prompt": "Which MySQL constraint prevents a candidate from submitting duplicate applications for the same job posting?",
+      "options": [
+        "PRIMARY KEY on job_id only",
+        "UNIQUE composite index on (job_id, applicant_id)",
+        "FOREIGN KEY cascade rule",
+        "CHECK constraint on status"
+      ],
+      "correctIndex": 1,
+      "explanation": "A composite UNIQUE constraint on (job_id, applicant_id) guarantees database-level deduplication even under concurrent requests.",
+      "points": 25
+    },
+    {
+      "id": "q_7",
+      "assessmentId": "asm_2",
+      "prompt": "What is the leftmost prefix rule for a composite B-tree index on (company_id, status, created_at)?",
+      "options": [
+        "It accelerates queries filtering on created_at alone",
+        "It accelerates queries starting with company_id (and optionally status, then created_at)",
+        "It only applies to text columns",
+        "It disables INSERT transactions"
+      ],
+      "correctIndex": 1,
+      "explanation": "Composite B-tree indexes efficiently match predicates referencing leading columns from left to right.",
+      "points": 25
+    },
+    {
+      "id": "q_8",
+      "assessmentId": "asm_2",
+      "prompt": "Which isolation anomaly occurs when a transaction reads rows inserted by another committed transaction matching the same WHERE range?",
+      "options": [
+        "Lost Update",
+        "Phantom Read",
+        "Deadlock",
+        "Truncate Skew"
+      ],
+      "correctIndex": 1,
+      "explanation": "A phantom read occurs when repeating a range query within a transaction returns newly committed rows.",
+      "points": 25
+    },
+    {
+      "id": "q_9",
+      "assessmentId": "asm_2",
+      "prompt": "Why is Third Normal Form (3NF) valued in transactional HR & ATS databases?",
+      "options": [
+        "It eliminates all SQL joins",
+        "It removes transitive dependencies to prevent update anomalies",
+        "It compresses binary PDF resumes",
+        "It converts rows into JSON documents"
+      ],
+      "correctIndex": 1,
+      "explanation": "3NF ensures non-key attributes depend strictly on the primary key, keeping company, job, and candidate data consistent.",
+      "points": 25
+    },
+    {
+      "id": "q_10",
+      "assessmentId": "asm_3",
+      "prompt": "A recruiting pipeline converts 40% of applicants to Under Review, 50% of those to Shortlisted, and 25% of Shortlisted to Hired. From 200 applicants, how many are hired?",
+      "options": [
+        "5",
+        "10",
+        "15",
+        "20"
+      ],
+      "correctIndex": 1,
+      "explanation": "200 × 0.40 = 80 Under Review; 80 × 0.50 = 40 Shortlisted; 40 × 0.25 = 10 Hired.",
+      "points": 34
+    },
+    {
+      "id": "q_11",
+      "assessmentId": "asm_3",
+      "prompt": "If average time-to-fill drops from 45 days to 36 days, what is the percentage improvement?",
+      "options": [
+        "15%",
+        "20%",
+        "25%",
+        "9%"
+      ],
+      "correctIndex": 1,
+      "explanation": "(45 - 36) / 45 = 9 / 45 = 20% reduction.",
+      "points": 33
+    },
+    {
+      "id": "q_12",
+      "assessmentId": "asm_3",
+      "prompt": "Which action should a recruiter prioritize first when facing a critical production role closing in 48 hours alongside routine archive cleanup?",
+      "options": [
+        "Complete archive cleanup first",
+        "Schedule pending finalist interviews for the closing role",
+        "Wait until next week’s planning meeting",
+        "Pause all active job alerts"
+      ],
+      "correctIndex": 1,
+      "explanation": "Urgent, high-impact hiring milestones take precedence over deferrable administrative maintenance.",
+      "points": 33
+    }
+  ],
+  "assessmentResults": [
+    {
+      "id": "ars_1",
+      "assessmentId": "asm_2",
+      "userId": "usr_seeker",
+      "scorePercent": 100,
+      "correctCount": 4,
+      "totalQuestions": 4,
+      "passed": true,
+      "timeTakenSeconds": 214,
+      "answers": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "completedAt": "2026-12-22T08:25:20.032Z"
+    },
+    {
+      "id": "ars_2",
+      "assessmentId": "asm_1",
+      "userId": "usr_cand_5",
+      "scorePercent": 80,
+      "correctCount": 4,
+      "totalQuestions": 5,
+      "passed": true,
+      "timeTakenSeconds": 412,
+      "answers": [
+        0,
+        1,
+        1,
+        2,
+        0
+      ],
+      "completedAt": "2026-12-23T08:25:20.032Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "ntf_1",
+      "userId": "usr_seeker",
+      "title": "Technical Interview Scheduled",
+      "body": "Northstar Cloud Systems invited you to a 60-minute Technical round for Senior Full-Stack Engineer.",
+      "category": "interview",
+      "isRead": false,
+      "linkView": "interviews",
+      "createdAt": "2026-12-26T08:25:20.032Z"
+    },
+    {
+      "id": "ntf_2",
+      "userId": "usr_seeker",
+      "title": "New Recommended Role",
+      "body": "Backend API Engineer (Python / MySQL) at Meridian HealthTech matches 85% of your profile skills.",
+      "category": "job_alert",
+      "isRead": false,
+      "linkView": "jobs",
+      "createdAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "ntf_3",
+      "userId": "usr_hr_manager",
+      "title": "New Application Received",
+      "body": "Daniel Park submitted an application for Senior Full-Stack Engineer (Django & React).",
+      "category": "application",
+      "isRead": false,
+      "linkView": "pipeline",
+      "createdAt": "2026-12-19T08:25:20.032Z"
+    },
+    {
+      "id": "ntf_4",
+      "userId": "usr_admin",
+      "title": "2 Company Verifications Pending",
+      "body": "Verdant Energy Labs and Harbor Logistics Group are awaiting document verification.",
+      "category": "system",
+      "isRead": false,
+      "linkView": "admin-verifications",
+      "createdAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "ntf_5",
+      "userId": "usr_recruiter",
+      "title": "Interview Feedback Reminder",
+      "body": "Please submit rubric notes after your upcoming Technical round with Daniel Park.",
+      "category": "interview",
+      "isRead": false,
+      "linkView": "interviews",
+      "createdAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "ntf_6",
+      "userId": "usr_consultant",
+      "title": "Consultation Request",
+      "body": "Daniel Park requested a 45-minute executive resume review and system design mock interview.",
+      "category": "system",
+      "isRead": false,
+      "linkView": "appointments",
+      "createdAt": "2026-12-26T08:25:20.032Z"
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg_1",
+      "senderId": "usr_recruiter",
+      "recipientId": "usr_seeker",
+      "subject": "Preparing for your Northstar Technical Round",
+      "body": "Hi Daniel, looking forward to your Technical interview this week. Please expect a collaborative session covering Django REST API architecture, MySQL indexing, and one React component design problem.",
+      "isRead": false,
+      "createdAt": "2026-12-26T08:25:20.032Z"
+    },
+    {
+      "id": "msg_2",
+      "senderId": "usr_seeker",
+      "recipientId": "usr_recruiter",
+      "subject": "Re: Preparing for your Northstar Technical Round",
+      "body": "Thanks Marcus! Appreciate the agenda preview. I have confirmed the meeting link and completed the SQL assessment on JobConnect.",
+      "isRead": true,
+      "createdAt": "2026-12-27T08:25:20.032Z"
+    },
+    {
+      "id": "msg_3",
+      "senderId": "usr_consultant",
+      "recipientId": "usr_seeker",
+      "subject": "Updated career plan attached",
+      "body": "Hi Daniel, ahead of our session, please add quantified latency and throughput outcomes to your Relay Logistics bullet points inside the Resume Builder.",
+      "isRead": false,
+      "createdAt": "2026-12-27T08:25:20.032Z"
+    }
+  ],
+  "articles": [
+    {
+      "id": "art_1",
+      "title": "Structuring Backend System Design Answers Under 45 Minutes",
+      "category": "Interview Prep",
+      "summary": "A practical framework covering requirement scoping, relational schema design, API contracts, bottlenecks, and trade-offs.",
+      "content": "Start every system design round by clarifying functional scope and non-functional constraints (traffic, durability, latency SLA). Sketch your core MySQL or PostgreSQL schema with explicit foreign keys and composite indexes before diving into caching layers. Close by explaining failure modes, rate limiting, and horizontal scaling choices.",
+      "authorName": "Ananya Kapoor",
+      "authorRole": "Executive Career Consultant",
+      "readMinutes": 6,
+      "imageUrl": "/src/assets/images/career_interview_prep_1798216556287.jpg",
+      "publishedAt": "2026-12-16T08:25:20.032Z"
+    },
+    {
+      "id": "art_2",
+      "title": "How Senior Engineering Managers Actually Scan Resumes",
+      "category": "Resume Guide",
+      "summary": "Why concrete architecture outcomes, ownership scope, and readable typography outperform keyword stuffing.",
+      "content": "Hiring managers spend under 30 seconds on an initial resume scan. Lead every experience bullet with measurable impact: latency dropped, revenue protected, uptime maintained, or deployment time shortened. Group skills cleanly by domain (Languages, Frameworks, Data, Cloud) rather than long comma-separated lists.",
+      "authorName": "Elena Rostova",
+      "authorRole": "Senior HR Manager, Northstar",
+      "readMinutes": 5,
+      "publishedAt": "2026-12-10T08:25:20.032Z"
+    },
+    {
+      "id": "art_3",
+      "title": "2027 Full-Stack & Cloud Compensation Negotiation Guide",
+      "category": "Salary Strategy",
+      "summary": "How to benchmark total compensation across base salary, equity refreshers, bonus bands, and hybrid location tiers.",
+      "content": "Always anchor negotiations on market ranges for your scope and verified impact rather than current compensation. Evaluate base salary, equity vesting schedule, refresh expectations, signing bonus flexibility, and annual learning budgets as a single package.",
+      "authorName": "Ananya Kapoor",
+      "authorRole": "Executive Career Consultant",
+      "readMinutes": 7,
+      "publishedAt": "2026-12-04T08:25:20.032Z"
+    },
+    {
+      "id": "art_4",
+      "title": "Django REST Framework to Enterprise Scale: Checklist",
+      "category": "Skill Roadmap",
+      "summary": "Master select_related, atomic transactions, DRF permissions, pagination, and API versioning for senior interviews.",
+      "content": "Beyond CRUD serializers, interviewers probe how you prevent N+1 queries, enforce object-level RBAC permissions, protect endpoints with throttling, and structure safe zero-downtime database migrations.",
+      "authorName": "Priya Nair",
+      "authorRole": "VP of People & Talent",
+      "readMinutes": 8,
+      "publishedAt": "2026-11-27T08:25:20.032Z"
+    }
+  ],
+  "appointments": [
+    {
+      "id": "apt_1",
+      "consultantId": "usr_consultant",
+      "candidateId": "usr_seeker",
+      "topic": "Mock System Design & Final Round Strategy",
+      "scheduledAt": "2027-01-01T08:25:20.032Z",
+      "durationMinutes": 45,
+      "meetingLink": "https://meet.jobconnect.io/guidance-daniel-ananya",
+      "status": "Confirmed",
+      "careerPlan": "Target Staff/Senior Full-Stack roles in Series B–D B2B SaaS. Strengthen architecture storytelling and equity evaluation criteria.",
+      "feedback": "Strong portfolio foundation; sharpen API scaling trade-off explanations.",
+      "createdAt": "2026-12-25T08:25:20.032Z"
+    },
+    {
+      "id": "apt_2",
+      "consultantId": "usr_consultant",
+      "candidateId": "usr_cand_5",
+      "topic": "Resume Positioning for Mid-to-Senior Transition",
+      "scheduledAt": "2027-01-03T08:25:20.032Z",
+      "durationMinutes": 30,
+      "meetingLink": "https://meet.jobconnect.io/guidance-liam-ananya",
+      "status": "Requested",
+      "careerPlan": "Move from feature maintenance into owning API architecture and cross-team RFCs.",
+      "feedback": "",
+      "createdAt": "2026-12-27T08:25:20.032Z"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "ver_1",
+      "companyId": "cmp_verdant",
+      "submittedByUserId": "usr_admin",
+      "registrationNumber": "TX-DEL-8849201",
+      "taxDocumentName": "Verdant_Energy_EIN_Certificate_2026.pdf",
+      "notes": "Submitted certificate of incorporation and domain ownership proof.",
+      "status": "PENDING",
+      "createdAt": "2026-12-23T08:25:20.032Z",
+      "updatedAt": "2026-12-23T08:25:20.032Z"
+    },
+    {
+      "id": "ver_2",
+      "companyId": "cmp_harbor",
+      "submittedByUserId": "usr_admin",
+      "registrationNumber": "IL-LLC-5590184",
+      "taxDocumentName": "Harbor_Logistics_Registration_2026.pdf",
+      "notes": "Awaiting final corporate domain MX verification.",
+      "status": "PENDING",
+      "createdAt": "2026-12-25T08:25:20.032Z",
+      "updatedAt": "2026-12-25T08:25:20.032Z"
+    },
+    {
+      "id": "ver_3",
+      "companyId": "cmp_northstar",
+      "submittedByUserId": "usr_company_admin",
+      "registrationNumber": "CA-CORP-4109822",
+      "taxDocumentName": "Northstar_Cloud_Incorporation.pdf",
+      "notes": "Verified domain and tax identification.",
+      "status": "VERIFIED",
+      "reviewedByUserId": "usr_admin",
+      "reviewNotes": "Approved enterprise employer status.",
+      "createdAt": "2026-08-02T08:25:20.033Z",
+      "updatedAt": "2026-08-04T08:25:20.033Z"
+    }
+  ],
+  "complaints": [
+    {
+      "id": "cpl_1",
+      "reporterId": "usr_cand_5",
+      "targetType": "JOB",
+      "targetId": "job_9",
+      "subject": "Salary band missing equity breakdown",
+      "description": "Posting references equity compensation without specifying vesting schedule or approximate stage.",
+      "severity": "Low",
+      "status": "Investigating",
+      "createdAt": "2026-12-26T08:25:20.033Z",
+      "updatedAt": "2026-12-27T08:25:20.033Z"
+    },
+    {
+      "id": "cpl_2",
+      "reporterId": "usr_seeker",
+      "targetType": "PLATFORM",
+      "subject": "Calendar timezone clarification on interview invites",
+      "description": "Would appreciate explicit UTC/local timezone label displayed on scheduled interview cards.",
+      "severity": "Low",
+      "status": "Resolved",
+      "resolutionNotes": "Updated interview schedule formatting to include explicit local timezone string.",
+      "createdAt": "2026-12-17T08:25:20.033Z",
+      "updatedAt": "2026-12-21T08:25:20.033Z"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "aud_109bde43e5f6",
+      "actorUserId": "usr_admin",
+      "actorEmail": "admin@jobconnect.io",
+      "actorRole": "SUPER_ADMIN",
+      "action": "VIDEO_OVERRIDE_SAVED",
+      "entityType": "VideoOverride",
+      "entityId": "brand-intro",
+      "details": "Attached mp4 video URL for brand-intro.",
+      "createdAt": "2026-12-28T09:21:29.543Z"
+    },
+    {
+      "id": "aud_1",
+      "actorUserId": "usr_admin",
+      "actorEmail": "admin@jobconnect.io",
+      "actorRole": "SUPER_ADMIN",
+      "action": "COMPANY_VERIFIED",
+      "entityType": "Company",
+      "entityId": "cmp_northstar",
+      "details": "Verified Northstar Cloud Systems enterprise registration documents.",
+      "createdAt": "2026-08-04T08:25:20.033Z"
+    },
+    {
+      "id": "aud_2",
+      "actorUserId": "usr_hr_manager",
+      "actorEmail": "hr@northstar.io",
+      "actorRole": "HR_MANAGER",
+      "action": "JOB_PUBLISHED",
+      "entityType": "Job",
+      "entityId": "job_1",
+      "details": "Published Senior Full-Stack Engineer (Django & React).",
+      "createdAt": "2026-12-16T08:25:20.033Z"
+    },
+    {
+      "id": "aud_3",
+      "actorUserId": "usr_recruiter",
+      "actorEmail": "recruiter@northstar.io",
+      "actorRole": "RECRUITER",
+      "action": "INTERVIEW_SCHEDULED",
+      "entityType": "Interview",
+      "entityId": "int_1",
+      "details": "Scheduled Technical round for Daniel Park (app_1).",
+      "createdAt": "2026-12-26T08:25:20.033Z"
+    },
+    {
+      "id": "aud_4",
+      "actorUserId": "usr_hr_manager",
+      "actorEmail": "hr@northstar.io",
+      "actorRole": "HR_MANAGER",
+      "action": "APPLICATION_STAGE_CHANGED",
+      "entityType": "JobApplication",
+      "entityId": "app_4",
+      "details": "Moved Sofia Garcia from Interview Scheduled to Selected.",
+      "createdAt": "2026-12-27T08:25:20.033Z"
+    }
+  ],
+  "faqs": [
+    {
+      "id": "faq_1",
+      "category": "Job Seekers",
+      "question": "How does SmartHire prevent duplicate applications?",
+      "answer": "Our database enforces a composite uniqueness check on (job_id, applicant_id). If you already applied for a position, the interface shows your current pipeline stage instead of letting you apply twice."
+    },
+    {
+      "id": "faq_2",
+      "category": "Employers",
+      "question": "How do companies become verified on SmartHire?",
+      "answer": "Company accounts submit registration numbers and incorporation records inside Company Settings. Super Admins review and approve submissions before the Verified Employer status appears publicly."
+    },
+    {
+      "id": "faq_3",
+      "category": "AI Features",
+      "question": "How are the AI resume and matching insights generated?",
+      "answer": "All AI tools run securely on the SmartHire server via Google Gemini when configured, returning structured explanations including strengths, missing skills, and actionable edits. When Gemini is unavailable, outputs are explicitly labeled as a rule-based fallback."
+    },
+    {
+      "id": "faq_4",
+      "category": "Architecture",
+      "question": "Does this live app run on a real backend?",
+      "answer": "Yes. This hosted preview runs a live Node/Express REST API adapter with scrypt password hashing, JWT role-based access control, persistent JSON relational storage, and server-side Gemini AI routes—paired with the complete Python / Django / DRF / MySQL codebase inside /django_backend/."
+    }
+  ],
+  "companyReviews": [
+    {
+      "id": "rev_1",
+      "companyId": "cmp_northstar",
+      "authorId": "usr_seeker",
+      "authorName": "Daniel Park",
+      "rating": 5,
+      "title": "Transparent engineering loop & thoughtful feedback",
+      "pros": "Clear architecture rubric, responsive recruiter communication, modern stack.",
+      "cons": "Technical panel ran slightly over the scheduled 45 minutes.",
+      "createdAt": "2026-12-14T08:25:20.033Z"
+    },
+    {
+      "id": "rev_2",
+      "companyId": "cmp_northstar",
+      "authorId": "usr_cand_4",
+      "authorName": "Sofia Garcia",
+      "rating": 4,
+      "title": "Collaborative product and design culture",
+      "pros": "High design maturity, realistic Figma + React handoff discussions.",
+      "cons": "Hybrid schedule expectations vary slightly by squad.",
+      "createdAt": "2026-12-19T08:25:20.033Z"
+    },
+    {
+      "id": "rev_3",
+      "companyId": "cmp_cobalt",
+      "authorId": "usr_cand_2",
+      "authorName": "Maya Lin",
+      "rating": 5,
+      "title": "Strong data science rigor in FinTech",
+      "pros": "Real-time ML infrastructure and direct leadership exposure.",
+      "cons": "Fast-paced quarterly compliance audits.",
+      "createdAt": "2026-12-22T08:25:20.033Z"
+    }
+  ],
+  "jobAlerts": [
+    {
+      "id": "alt_1",
+      "userId": "usr_seeker",
+      "keyword": "Django React",
+      "location": "San Francisco",
+      "workMode": "HYBRID",
+      "isActive": true,
+      "createdAt": "2026-12-20T08:25:20.033Z"
+    },
+    {
+      "id": "alt_2",
+      "userId": "usr_seeker",
+      "keyword": "Python Backend",
+      "location": "Remote",
+      "workMode": "REMOTE",
+      "isActive": true,
+      "createdAt": "2026-12-25T08:25:20.033Z"
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": "sub_1",
+      "companyId": "cmp_northstar",
+      "plan": "Enterprise",
+      "monthlyAmountUsd": 1490,
+      "status": "Active",
+      "renewalDate": "2027-01-19T08:25:20.033Z",
+      "createdAt": "2026-07-31T08:25:20.033Z"
+    },
+    {
+      "id": "sub_2",
+      "companyId": "cmp_cobalt",
+      "plan": "Growth",
+      "monthlyAmountUsd": 590,
+      "status": "Active",
+      "renewalDate": "2027-01-11T08:25:20.033Z",
+      "createdAt": "2026-08-30T08:25:20.033Z"
+    },
+    {
+      "id": "sub_3",
+      "companyId": "cmp_meridian",
+      "plan": "Enterprise",
+      "monthlyAmountUsd": 1490,
+      "status": "Active",
+      "renewalDate": "2027-01-25T08:25:20.033Z",
+      "createdAt": "2026-09-14T08:25:20.033Z"
+    },
+    {
+      "id": "sub_4",
+      "companyId": "cmp_helion",
+      "plan": "Growth",
+      "monthlyAmountUsd": 590,
+      "status": "Trial",
+      "renewalDate": "2027-01-06T08:25:20.033Z",
+      "createdAt": "2026-12-07T08:25:20.033Z"
+    },
+    {
+      "id": "sub_5",
+      "companyId": "cmp_verdant",
+      "plan": "Starter",
+      "monthlyAmountUsd": 199,
+      "status": "Active",
+      "renewalDate": "2027-01-15T08:25:20.033Z",
+      "createdAt": "2026-11-23T08:25:20.033Z"
+    },
+    {
+      "id": "sub_6",
+      "companyId": "cmp_harbor",
+      "plan": "Starter",
+      "monthlyAmountUsd": 199,
+      "status": "Past Due",
+      "renewalDate": "2026-12-26T08:25:20.033Z",
+      "createdAt": "2026-11-13T08:25:20.033Z"
+    }
+  ],
+  "announcements": [
+    {
+      "id": "ann_1",
+      "title": "SmartHire Q4 Platform Upgrade",
+      "body": "New explainable candidate ranking, side-by-side comparison, randomized assessments, and job alerts are now live.",
+      "audience": "ALL",
+      "isActive": true,
+      "createdByEmail": "admin@jobconnect.io",
+      "createdAt": "2026-12-26T08:25:20.033Z"
+    },
+    {
+      "id": "ann_2",
+      "title": "Employer Verification Reminder",
+      "body": "Companies awaiting verification can track review status under Company Settings.",
+      "audience": "EMPLOYERS",
+      "isActive": true,
+      "createdByEmail": "admin@jobconnect.io",
+      "createdAt": "2026-12-23T08:25:20.033Z"
+    }
+  ],
+  "industries": [
+    {
+      "id": "ind_1",
+      "name": "Enterprise Cloud & SaaS"
+    },
+    {
+      "id": "ind_2",
+      "name": "FinTech & Payments"
+    },
+    {
+      "id": "ind_3",
+      "name": "Healthcare Technology"
+    },
+    {
+      "id": "ind_4",
+      "name": "Climate & Clean Energy"
+    },
+    {
+      "id": "ind_5",
+      "name": "Industrial Automation"
+    },
+    {
+      "id": "ind_6",
+      "name": "Supply Chain & Maritime"
+    }
+  ],
+  "masterSkills": [
+    {
+      "id": "msk_1",
+      "name": "Python",
+      "category": "Languages"
+    },
+    {
+      "id": "msk_2",
+      "name": "Django REST Framework",
+      "category": "Backend"
+    },
+    {
+      "id": "msk_3",
+      "name": "MySQL",
+      "category": "Databases"
+    },
+    {
+      "id": "msk_4",
+      "name": "React",
+      "category": "Frontend"
+    },
+    {
+      "id": "msk_5",
+      "name": "TypeScript",
+      "category": "Languages"
+    },
+    {
+      "id": "msk_6",
+      "name": "Docker",
+      "category": "DevOps"
+    },
+    {
+      "id": "msk_7",
+      "name": "Kubernetes",
+      "category": "DevOps"
+    },
+    {
+      "id": "msk_8",
+      "name": "AWS",
+      "category": "Cloud"
+    },
+    {
+      "id": "msk_9",
+      "name": "Machine Learning",
+      "category": "AI & Data"
+    },
+    {
+      "id": "msk_10",
+      "name": "Figma",
+      "category": "Design"
+    }
+  ],
+  "settings": {
+    "platformName": "SmartHire",
+    "supportEmail": "support@smarthire.io",
+    "requireJobModeration": true,
+    "allowPublicRegistration": true,
+    "maxApplicationsPerDay": 15,
+    "defaultCurrency": "USD",
+    "maintenanceNotice": "",
+    "updatedAt": "2026-12-26T08:25:20.033Z"
+  },
+  "videoProgress": [
+    {
+      "id": "vpr_affff32f2e73",
+      "userId": "usr_seeker",
+      "videoId": "brand-intro",
+      "watchedSeconds": 45,
+      "durationSeconds": 90,
+      "percentComplete": 50,
+      "completed": false,
+      "lastWatchedAt": "2026-12-28T09:21:29.501Z"
+    }
+  ],
+  "videoOverrides": []
+}

@@ -11,6 +11,7 @@ import {
   VerificationStatus,
 } from '../../types/models';
 import { formatShortDate, Modal, SectionHeader, StatTile, StatusIndicator } from '../ui/Primitives';
+import { FeatureVideoBanner } from '../academy/FeatureVideoBanner';
 
 interface EmployeeRow extends CompanyEmployee {
   user: CustomUser;
@@ -44,7 +45,7 @@ export function CompanyView({
     email: '',
     jobTitle: 'Technical Recruiter',
     department: 'Talent Acquisition',
-    role: UserRole.RECRUITER,
+    role: UserRole.RECRUITER as typeof UserRole.HR_MANAGER | typeof UserRole.RECRUITER,
     password: '',
   });
 
@@ -166,6 +167,7 @@ export function CompanyView({
           )
         }
       />
+      <FeatureVideoBanner videoId="rec-company" user={user} />
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <StatTile label="Active Vacancies" value={metrics.activeJobs} />
@@ -326,7 +328,7 @@ export function CompanyView({
               <label className="block text-xs font-medium text-slate-700 mb-1">Role</label>
               <select
                 value={empForm.role}
-                onChange={(e) => setEmpForm({ ...empForm, role: e.target.value as UserRole.HR_MANAGER | UserRole.RECRUITER })}
+                onChange={(e) => setEmpForm({ ...empForm, role: e.target.value as typeof UserRole.HR_MANAGER | typeof UserRole.RECRUITER })}
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
               >
                 <option value={UserRole.HR_MANAGER}>HR Manager</option>

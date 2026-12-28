@@ -6,6 +6,8 @@ import {
   Briefcase,
   Building2,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
   ClipboardCheck,
   Database,
   FileText,
@@ -14,14 +16,16 @@ import {
   LogOut,
   Menu,
   MessageSquare,
+  PlayCircle,
   Search,
   Shield,
   Sparkles,
   User,
   X,
 } from 'lucide-react';
+import { VideoAcademyView } from './components/academy/VideoAcademyView';
 import { AdminConsoleView } from './components/admin/AdminConsoleView';
-import { AIStudioView } from './components/ai/AIStudioView';
+import { AIStudioView, type AiToolTab } from './components/ai/AIStudioView';
 import { ArchitectureBlueprintView } from './components/architecture/ArchitectureBlueprintView';
 import { AssessmentsView } from './components/assessments/AssessmentsView';
 import { PipelineView } from './components/ats/PipelineView';
@@ -37,8 +41,10 @@ import { ProfileView } from './components/profile/ProfileView';
 import { PublicHomepage } from './components/public/PublicHomepage';
 import { ReportsView } from './components/reports/ReportsView';
 import { ResumeBuilderView } from './components/resume/ResumeBuilderView';
-import { ToastContainer, ToastItem } from './components/ui/Primitives';
+import { BrandLogo, ToastContainer, ToastItem } from './components/ui/Primitives';
 import { apiRequest, setApiToken } from './lib/api';
+import { LanguageSwitcher, useI18n } from './lib/i18n';
+import { ThemeToggle } from './lib/theme';
 import {
   CareerArticle,
   Company,
@@ -59,7 +65,7 @@ interface PublicOverview {
     careerArticles: number;
   };
   categories: Array<{ id: string; name: string; slug: string; description: string; openJobs: number }>;
-  companies: Array<Company & { openJobs: number }>;
+  companies: Array<Company & { openJobs: number; averageRating?: number | null; reviewCount?: number }>;
   articles: CareerArticle[];
   faqs: FAQItem[];
   demoAccounts: Array<{
@@ -69,6 +75,7 @@ interface PublicOverview {
     role: UserRole;
     companyName: string | null;
   }>;
+  announcements?: Array<{ id: string; title: string; body: string }>;
   maintenanceNotice?: string;
 }
 
@@ -80,30 +87,33 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: Object.values(UserRole) },
-  { id: 'jobs', label: 'Job Search', icon: Search, roles: [UserRole.JOB_SEEKER, UserRole.SUPER_ADMIN, UserRole.CAREER_CONSULTANT, UserRole.HR_MANAGER, UserRole.RECRUITER, UserRole.COMPANY_ADMIN] },
+  { id: 'dashboard', label: 'Overview', icon: LayoutDashboard, roles: Object.values(UserRole) },
+  { id: 'jobs', label: 'Find Jobs', icon: Search, roles: [UserRole.JOB_SEEKER, UserRole.SUPER_ADMIN, UserRole.CAREER_CONSULTANT, UserRole.HR_MANAGER, UserRole.RECRUITER, UserRole.COMPANY_ADMIN] },
   { id: 'applications', label: 'My Applications', icon: Briefcase, roles: [UserRole.JOB_SEEKER] },
   { id: 'pipeline', label: 'ATS Pipeline', icon: Kanban, roles: [UserRole.HR_MANAGER, UserRole.RECRUITER, UserRole.COMPANY_ADMIN, UserRole.SUPER_ADMIN] },
-  { id: 'manage-jobs', label: 'Manage Vacancies', icon: Briefcase, roles: [UserRole.COMPANY_ADMIN, UserRole.HR_MANAGER, UserRole.SUPER_ADMIN] },
+  { id: 'manage-jobs', label: 'Manage Jobs', icon: Briefcase, roles: [UserRole.COMPANY_ADMIN, UserRole.HR_MANAGER, UserRole.SUPER_ADMIN] },
   { id: 'company', label: 'Company & Team', icon: Building2, roles: [UserRole.COMPANY_ADMIN, UserRole.HR_MANAGER, UserRole.RECRUITER] },
   { id: 'interviews', label: 'Interviews', icon: Calendar, roles: [UserRole.JOB_SEEKER, UserRole.HR_MANAGER, UserRole.RECRUITER, UserRole.COMPANY_ADMIN, UserRole.SUPER_ADMIN] },
-  { id: 'assessments', label: 'Assessments', icon: ClipboardCheck, roles: [UserRole.JOB_SEEKER, UserRole.HR_MANAGER, UserRole.RECRUITER, UserRole.SUPER_ADMIN] },
-  { id: 'resume-builder', label: 'Resume Builder', icon: FileText, roles: [UserRole.JOB_SEEKER] },
+  { id: 'assessments', label: 'Assessments', icon: ClipboardCheck, roles: [UserRole.JOB_SEEKER, UserRole.HR_MANAGER, UserRole.COMPANY_ADMIN, UserRole.RECRUITER, UserRole.SUPER_ADMIN] },
+  { id: 'resume-builder', label: 'My Resume', icon: FileText, roles: [UserRole.JOB_SEEKER] },
   { id: 'guidance', label: 'Career Guidance', icon: BookOpen, roles: [UserRole.JOB_SEEKER, UserRole.CAREER_CONSULTANT, UserRole.SUPER_ADMIN] },
   { id: 'ai-studio', label: 'AI Studio', icon: Sparkles, roles: Object.values(UserRole) },
+  { id: 'academy', label: 'Video Academy', icon: PlayCircle, roles: Object.values(UserRole) },
   { id: 'messages', label: 'Messages', icon: MessageSquare, roles: Object.values(UserRole) },
   { id: 'reports', label: 'Analytics & Reports', icon: BarChart3, roles: [UserRole.SUPER_ADMIN, UserRole.COMPANY_ADMIN, UserRole.HR_MANAGER, UserRole.RECRUITER] },
   { id: 'admin-console', label: 'Admin Console', icon: Shield, roles: [UserRole.SUPER_ADMIN] },
-  { id: 'profile', label: 'Profile & Privacy', icon: User, roles: Object.values(UserRole) },
+  { id: 'profile', label: 'Profile & Settings', icon: User, roles: Object.values(UserRole) },
   { id: 'architecture', label: 'API Blueprint', icon: Database, roles: Object.values(UserRole) },
 ];
 
 export default function App() {
+  const { t } = useI18n();
   const [user, setUser] = useState<CustomUser | null>(null);
   const [publicOverview, setPublicOverview] = useState<PublicOverview | null>(null);
   const [latestJobs, setLatestJobs] = useState<SearchJob[]>([]);
   const [activeView, setActiveView] = useState<string>('home');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Auth modal
   const [authOpen, setAuthOpen] = useState(false);
@@ -121,11 +131,12 @@ export default function App() {
     jobId: null,
   });
   const [aiPrefill, setAiPrefill] = useState<{
-    tab?: 'resume' | 'match' | 'jd' | 'questions' | 'coach';
+    tab?: AiToolTab;
     resumeText?: string;
     targetRole?: string;
     jobText?: string;
   }>({});
+  const [academyVideoId, setAcademyVideoId] = useState<string | null>(null);
 
   // Toasts
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -198,7 +209,7 @@ export default function App() {
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
-  // Render public-only views (Homepage, Public Job Board, Public Architecture Blueprint)
+  // Render public Homepage
   if (!user && activeView === 'home') {
     return (
       <>
@@ -206,8 +217,8 @@ export default function App() {
           overview={publicOverview}
           latestJobs={latestJobs}
           onOpenAuth={(tab = 'login') => { setAuthTab(tab); setAuthOpen(true); }}
-          onSearchJobs={(q, loc) => {
-            setSearchInit({ q, loc, cat: '', jobId: null });
+          onSearchJobs={(q, loc, cat = '') => {
+            setSearchInit({ q, loc, cat, jobId: null });
             setActiveView('public-jobs');
           }}
           onSelectCategory={(cat) => {
@@ -219,6 +230,10 @@ export default function App() {
             setActiveView('public-jobs');
           }}
           onOpenArchitecture={() => setActiveView('public-architecture')}
+          onOpenAcademy={(vid) => {
+            setAcademyVideoId(vid || null);
+            setActiveView('public-academy');
+          }}
         />
         <AuthModal
           open={authOpen}
@@ -233,28 +248,49 @@ export default function App() {
     );
   }
 
-  if (!user && (activeView === 'public-jobs' || activeView === 'public-architecture')) {
+  // Public Job Board / Video Academy / Architecture
+  if (!user && (activeView === 'public-jobs' || activeView === 'public-academy' || activeView === 'public-architecture')) {
     return (
-      <div className="min-h-screen bg-[#f6f8fb] text-slate-900">
-        <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
-          <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
-            <button onClick={() => setActiveView('home')} className="text-lg font-bold tracking-tight font-display whitespace-nowrap shrink-0">
-              JobConnect
+      <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1224] text-[#172033] dark:text-slate-100">
+        <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#0D162C]/90 backdrop-blur-md border-b border-slate-200 dark:border-[#203159]">
+          <div className="max-w-7xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-6">
+            <button onClick={() => setActiveView('home')} aria-label="Back to Home" className="shrink-0">
+              <BrandLogo />
             </button>
-            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
-              <button onClick={() => setActiveView('home')} className="hover:text-slate-900 whitespace-nowrap">Home</button>
-              <button onClick={() => setActiveView('public-jobs')} className={activeView === 'public-jobs' ? 'text-blue-800 font-semibold whitespace-nowrap' : 'hover:text-slate-900 whitespace-nowrap'}>Jobs</button>
-              <button onClick={() => setActiveView('public-architecture')} className={activeView === 'public-architecture' ? 'text-blue-800 font-semibold whitespace-nowrap' : 'hover:text-slate-900 whitespace-nowrap'}>Architecture</button>
+            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#64748B] dark:text-slate-300">
+              <button onClick={() => setActiveView('home')} className="hover:text-[#101B3D] dark:hover:text-white whitespace-nowrap">Home</button>
+              <button
+                onClick={() => setActiveView('public-jobs')}
+                className={activeView === 'public-jobs' ? 'text-[#4169E1] dark:text-[#22D3EE] font-semibold whitespace-nowrap' : 'hover:text-[#101B3D] dark:hover:text-white whitespace-nowrap'}
+              >
+                Find Jobs
+              </button>
+              <button
+                onClick={() => setActiveView('public-academy')}
+                className={activeView === 'public-academy' ? 'text-[#4169E1] dark:text-[#22D3EE] font-semibold whitespace-nowrap' : 'hover:text-[#101B3D] dark:hover:text-white whitespace-nowrap'}
+              >
+                {t('nav.academy')}
+              </button>
+              <button
+                onClick={() => setActiveView('public-architecture')}
+                className={activeView === 'public-architecture' ? 'text-[#4169E1] dark:text-[#22D3EE] font-semibold whitespace-nowrap' : 'hover:text-[#101B3D] dark:hover:text-white whitespace-nowrap'}
+              >
+                Architecture
+              </button>
             </nav>
-            <button
-              onClick={() => { setAuthTab('login'); setAuthOpen(true); }}
-              className="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-blue-800 whitespace-nowrap shrink-0"
-            >
-              Sign In
-            </button>
+            <div className="flex items-center gap-2.5 shrink-0">
+              <LanguageSwitcher />
+              <ThemeToggle />
+              <button
+                onClick={() => { setAuthTab('login'); setAuthOpen(true); }}
+                className="px-4 py-2 text-sm font-semibold text-white sh-btn-gradient rounded-lg whitespace-nowrap"
+              >
+                Sign In
+              </button>
+            </div>
           </div>
         </header>
-        <main className="max-w-7xl mx-auto px-6 py-8">
+        <main className="max-w-7xl mx-auto px-5 sm:px-6 py-8 animate-fade-up">
           {activeView === 'public-jobs' ? (
             <JobBoardView
               user={null}
@@ -264,6 +300,13 @@ export default function App() {
               initialSelectedJobId={searchInit.jobId}
               onToast={pushToast}
               onRequireAuth={() => { setAuthTab('login'); setAuthOpen(true); }}
+            />
+          ) : activeView === 'public-academy' ? (
+            <VideoAcademyView
+              user={null}
+              initialVideoId={academyVideoId}
+              onNavigate={() => { setAuthTab('login'); setAuthOpen(true); }}
+              onToast={pushToast}
             />
           ) : (
             <ArchitectureBlueprintView />
@@ -282,7 +325,7 @@ export default function App() {
     );
   }
 
-  // Authenticated Workspace Shell (RBAC-filtered sidebar)
+  // Authenticated Workspace Shell (Collapsible Sidebar + ThemeToggle + RBAC nav)
   const visibleNav = user ? NAV_ITEMS.filter((item) => item.roles.includes(user.role)) : [];
   const resolveView = () => {
     if (activeView === 'admin-verifications') return 'admin-console';
@@ -291,8 +334,29 @@ export default function App() {
     if (activeView === 'appointments') return 'guidance';
     return activeView;
   };
+  const NAV_LABEL_KEYS: Record<string, string> = {
+    dashboard: 'nav.dashboard',
+    jobs: 'nav.jobs',
+    applications: 'nav.applications',
+    pipeline: 'nav.pipeline',
+    'manage-jobs': 'nav.manageJobs',
+    company: 'nav.company',
+    interviews: 'nav.interviews',
+    assessments: 'nav.assessments',
+    'resume-builder': 'nav.resume',
+    guidance: 'nav.guidance',
+    'ai-studio': 'nav.aiStudio',
+    academy: 'nav.academy',
+    messages: 'nav.messages',
+    reports: 'nav.reports',
+    'admin-console': 'nav.admin',
+    profile: 'nav.profile',
+    architecture: 'nav.architecture',
+  };
+  const navLabel = (item: NavItem) => t(NAV_LABEL_KEYS[item.id] || '', item.label);
   const currentNavId = resolveView();
-  const currentNavLabel = visibleNav.find((n) => n.id === currentNavId)?.label || 'Workspace';
+  const currentNavItem = visibleNav.find((n) => n.id === currentNavId);
+  const currentNavLabel = currentNavItem ? navLabel(currentNavItem) : 'Workspace';
 
   const adminInitialTab =
     activeView === 'admin-verifications'
@@ -304,27 +368,35 @@ export default function App() {
       : 'users';
 
   return (
-    <div className="min-h-screen bg-[#f6f8fb] text-slate-900 flex">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1224] text-[#172033] dark:text-slate-100 flex">
       {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && (
         <div
-          className="no-print fixed inset-0 z-40 bg-slate-950/40 lg:hidden"
+          className="no-print fixed inset-0 z-40 bg-[#0B1224]/60 backdrop-blur-[1px] lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Sidebar */}
+      {/* Collapsible Deep Navy Sidebar */}
       <aside
-        className={`no-print fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-200 flex flex-col transition-transform lg:translate-x-0 lg:static lg:z-auto ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`no-print fixed inset-y-0 left-0 z-50 bg-[#101B3D] text-slate-200 flex flex-col border-r border-white/10 transition-all duration-200 lg:translate-x-0 lg:static lg:z-auto ${
+          sidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-64'
+        } w-64 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <div className="h-16 px-6 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div className="h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
           <button
             onClick={() => setActiveView('dashboard')}
-            className="text-lg font-bold tracking-tight text-white font-display"
+            className="focus:outline-none overflow-hidden"
+            title="HireSmart AI Dashboard"
           >
-            JobConnect
+            <BrandLogo dark compact={sidebarCollapsed} />
+          </button>
+          <button
+            onClick={() => setSidebarCollapsed((c) => !c)}
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+          >
+            {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </button>
           <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400 hover:text-white">
             <X className="w-5 h-5" />
@@ -339,32 +411,43 @@ export default function App() {
               <button
                 key={item.id}
                 onClick={() => { setActiveView(item.id); setSidebarOpen(false); }}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                title={sidebarCollapsed ? navLabel(item) : undefined}
+                className={`w-full flex items-center ${sidebarCollapsed ? 'lg:justify-center lg:px-0 px-3' : 'px-3'} gap-3 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${
                   active
-                    ? 'bg-blue-800 text-white'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? 'bg-gradient-to-r from-[#4169E1] to-[#6366F1] text-white shadow-md shadow-[#4169E1]/25'
+                    : 'text-slate-300 hover:bg-white/8 hover:text-white'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
+                <span className={sidebarCollapsed ? 'lg:hidden truncate' : 'truncate'}>{navLabel(item)}</span>
               </button>
             );
           })}
         </nav>
 
         {user && (
-          <div className="p-4 border-t border-slate-800 space-y-3 shrink-0">
-            <div className="px-2">
-              <p className="text-sm font-semibold text-white truncate">
-                {user.firstName} {user.lastName}
-              </p>
-              <p className="text-xs text-slate-400 truncate">{ROLE_LABELS[user.role]}</p>
-            </div>
+          <div className="p-3 border-t border-white/10 space-y-2.5 shrink-0">
+            <button
+              onClick={() => { setActiveView('profile'); setSidebarOpen(false); }}
+              className={`w-full flex items-center gap-3 p-2 rounded-xl hover:bg-white/8 transition-colors ${sidebarCollapsed ? 'lg:justify-center' : ''}`}
+            >
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#4169E1] to-[#22D3EE] flex items-center justify-center text-white text-xs font-bold shrink-0">
+                {user.firstName?.[0]}{user.lastName?.[0]}
+              </div>
+              <div className={`text-left min-w-0 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
+                <p className="text-xs font-semibold text-white truncate">
+                  {user.firstName} {user.lastName}
+                </p>
+                <p className="text-[11px] text-[#22D3EE] truncate">{ROLE_LABELS[user.role]}</p>
+              </div>
+            </button>
             <button
               onClick={handleLogout}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
+              title={sidebarCollapsed ? t('nav.signOut') : undefined}
+              className={`w-full flex items-center ${sidebarCollapsed ? 'lg:justify-center' : 'px-3'} gap-2.5 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/8 rounded-lg transition-colors`}
             >
-              <LogOut className="w-4 h-4" /> Sign Out
+              <LogOut className="w-4 h-4 shrink-0" />
+              <span className={sidebarCollapsed ? 'lg:hidden' : ''}>{t('nav.signOut')}</span>
             </button>
           </div>
         )}
@@ -373,48 +456,51 @@ export default function App() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Workspace Header */}
-        <header className="no-print sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="no-print sticky top-0 z-30 h-16 bg-white/90 dark:bg-[#0D162C]/90 backdrop-blur-md border-b border-slate-200 dark:border-[#203159] px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
               aria-label="Open navigation"
-              className="lg:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900"
+              className="lg:hidden p-2 -ml-2 text-slate-600 dark:text-slate-300 hover:text-[#101B3D] dark:hover:text-white"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <p className="text-xs text-slate-500 truncate">
+            <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">
               <span className="hidden sm:inline">{user ? ROLE_LABELS[user.role] : 'Workspace'} / </span>
-              <span className="font-semibold text-slate-900">{currentNavLabel}</span>
+              <span className="font-semibold text-[#101B3D] dark:text-white">{currentNavLabel}</span>
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 relative">
+          <div className="flex items-center gap-2.5 shrink-0 relative">
+            <LanguageSwitcher />
+            <ThemeToggle />
+
             <button
               onClick={() => setNotifOpen((o) => !o)}
               aria-label="Notifications"
-              className="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+              className="relative w-9 h-9 rounded-lg border border-slate-200 dark:border-[#1E2E52] bg-white dark:bg-[#131F3D] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:border-[#4169E1] transition-colors"
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 text-[10px] font-mono font-semibold bg-blue-800 text-white rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-4 h-4 text-[10px] font-mono font-bold bg-[#EF4444] text-white rounded-full flex items-center justify-center">
                   {unreadCount > 9 ? '9' : unreadCount}
                 </span>
               )}
             </button>
 
             {notifOpen && (
-              <div className="absolute right-0 top-12 w-80 sm:w-96 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden z-50">
-                <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-900">Notifications</span>
+              <div className="animate-modal-in absolute right-0 top-12 w-80 sm:w-96 bg-white dark:bg-[#111C38] border border-slate-200 dark:border-[#203159] rounded-2xl shadow-2xl overflow-hidden z-50">
+                <div className="px-4 py-3 border-b border-slate-100 dark:border-[#203159] flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#101B3D] dark:text-white">Notifications</span>
                   {unreadCount > 0 && (
-                    <button onClick={markAllRead} className="text-xs text-blue-800 hover:underline">
+                    <button onClick={markAllRead} className="text-xs font-medium text-[#4169E1] dark:text-[#22D3EE] hover:underline">
                       Mark all read
                     </button>
                   )}
                 </div>
-                <div className="max-h-80 overflow-y-auto jc-scroll divide-y divide-slate-100">
+                <div className="max-h-80 overflow-y-auto jc-scroll divide-y divide-slate-100 dark:divide-[#203159]">
                   {notifications.length === 0 ? (
-                    <p className="px-4 py-6 text-xs text-slate-500 text-center">You are all caught up.</p>
+                    <p className="px-4 py-6 text-xs text-[#64748B] dark:text-slate-400 text-center">You are all caught up.</p>
                   ) : (
                     notifications.slice(0, 10).map((n) => (
                       <button
@@ -423,30 +509,23 @@ export default function App() {
                           setNotifOpen(false);
                           if (n.linkView) setActiveView(n.linkView);
                         }}
-                        className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors ${
-                          !n.isRead ? 'bg-blue-50/40' : ''
+                        className={`w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-[#162447] transition-colors ${
+                          !n.isRead ? 'bg-blue-50/50 dark:bg-[#4169E1]/10' : ''
                         }`}
                       >
-                        <p className="text-xs font-semibold text-slate-900">{n.title}</p>
-                        <p className="text-xs text-slate-600 mt-0.5 leading-snug">{n.body}</p>
+                        <p className="text-xs font-semibold text-[#101B3D] dark:text-white">{n.title}</p>
+                        <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5 leading-snug">{n.body}</p>
                       </button>
                     ))
                   )}
                 </div>
               </div>
             )}
-
-            <button
-              onClick={() => setActiveView('profile')}
-              className="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-700 hover:text-slate-900 px-2 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap"
-            >
-              <span>{user?.firstName} {user?.lastName}</span>
-            </button>
           </div>
         </header>
 
         {/* Active Module Viewport */}
-        <main className="flex-1 p-5 sm:p-8 max-w-[1440px] w-full mx-auto">
+        <main key={currentNavId} className="animate-fade-up flex-1 p-5 sm:p-8 max-w-[1440px] w-full mx-auto">
           {user && currentNavId === 'dashboard' && (
             <RoleDashboardOverview user={user} onNavigate={setActiveView} />
           )}
@@ -480,10 +559,11 @@ export default function App() {
             <InterviewsView user={user} onToast={pushToast} />
           )}
           {user && currentNavId === 'assessments' && (
-            <AssessmentsView onToast={pushToast} />
+            <AssessmentsView user={user} onToast={pushToast} />
           )}
           {user && currentNavId === 'resume-builder' && (
             <ResumeBuilderView
+              user={user}
               onToast={pushToast}
               onAnalyzeWithAi={(text, role) => {
                 setAiPrefill({ tab: 'resume', resumeText: text, targetRole: role });
@@ -504,14 +584,22 @@ export default function App() {
               onToast={pushToast}
             />
           )}
+          {currentNavId === 'academy' && (
+            <VideoAcademyView
+              user={user}
+              initialVideoId={academyVideoId}
+              onNavigate={(view) => setActiveView(view)}
+              onToast={pushToast}
+            />
+          )}
           {user && currentNavId === 'messages' && (
             <MessagesView user={user} onToast={pushToast} />
           )}
           {user && currentNavId === 'reports' && (
-            <ReportsView onToast={pushToast} />
+            <ReportsView user={user} onToast={pushToast} />
           )}
           {user && currentNavId === 'admin-console' && user.role === UserRole.SUPER_ADMIN && (
-            <AdminConsoleView initialTab={adminInitialTab} onToast={pushToast} />
+            <AdminConsoleView user={user} initialTab={adminInitialTab} onToast={pushToast} />
           )}
           {user && currentNavId === 'profile' && (
             <ProfileView onToast={pushToast} onUserUpdated={(u) => setUser(u)} />
